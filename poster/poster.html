@@ -325,14 +325,14 @@
     table.academic {
       width: 100%;
       border-collapse: collapse;
-      font-size: 9pt;
+      font-size: 8.2pt;
       margin-bottom: 2mm;
     }
 
     table.academic thead th {
       border-top: 0.65mm solid #111827;
       border-bottom: 0.45mm solid #111827;
-      padding: 1.8mm 1.6mm;
+      padding: 1.6mm 1.2mm;
       text-align: center;
       font-weight: 700;
       color: #111827;
@@ -344,7 +344,7 @@
     }
 
     table.academic tbody td {
-      padding: 1.55mm 1.6mm;
+      padding: 1.45mm 1.2mm;
       text-align: center;
       border-bottom: 0.25mm solid #d1d5db;
     }
@@ -675,7 +675,8 @@
               <thead>
                 <tr>
                   <th>Model</th>
-                  <th>Parametre</th>
+                  <th>Param.</th>
+                  <th>Doğruluk (CV/Test)</th>
                   <th>CV F1 (±SS)</th>
                   <th>CV MCC (±SS)</th>
                   <th>Test F1</th>
@@ -687,6 +688,7 @@
                 <tr>
                   <td>Lojistik Regresyon</td>
                   <td>22</td>
+                  <td>%72,4 / <strong>%74,2</strong></td>
                   <td>0,4397 ± 0,0230</td>
                   <td>0,3275 ± 0,0335</td>
                   <td><strong>0,4410</strong></td>
@@ -696,6 +698,7 @@
                 <tr>
                   <td>YSA [4]</td>
                   <td>101</td>
+                  <td>%70,7 / —</td>
                   <td>0,4361 ± 0,0208</td>
                   <td>0,3267 ± 0,0305</td>
                   <td>—</td>
@@ -705,6 +708,7 @@
                 <tr>
                   <td>YSA [8]</td>
                   <td>201</td>
+                  <td>%70,5 / —</td>
                   <td>0,4280 ± 0,0252</td>
                   <td>0,3175 ± 0,0433</td>
                   <td>—</td>
@@ -714,6 +718,7 @@
                 <tr class="highlight">
                   <td>YSA [16] (En İyi)</td>
                   <td>401</td>
+                  <td>%71,6 / %71,8</td>
                   <td>0,4483 ± 0,0168</td>
                   <td>0,3438 ± 0,0235</td>
                   <td>0,4195</td>
@@ -723,6 +728,7 @@
                 <tr>
                   <td>YSA [32]</td>
                   <td>801</td>
+                  <td>%71,5 / —</td>
                   <td>0,4463 ± 0,0245</td>
                   <td>0,3410 ± 0,0377</td>
                   <td>—</td>
@@ -732,6 +738,7 @@
                 <tr>
                   <td>YSA [32-16 + DO]</td>
                   <td>1.345</td>
+                  <td>%67,8 / —</td>
                   <td>0,4316 ± 0,0180</td>
                   <td>0,3298 ± 0,0300</td>
                   <td>—</td>
@@ -741,6 +748,7 @@
                 <tr>
                   <td>YSA [64-32 + DO]</td>
                   <td>3.713</td>
+                  <td>%68,0 / —</td>
                   <td>0,4320 ± 0,0234</td>
                   <td>0,3292 ± 0,0353</td>
                   <td>—</td>
