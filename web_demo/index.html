@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yazılım Modülü Hata Riski Tahmin Sistemi (NASA KC1)</title>
+  <style>
+    :root {
+      --navy: #213770;
+      --navy-dark: #15254d;
+      --green: #1f7a4c;
+      --green-bg: #eef7f2;
+      --red: #c0392b;
+      --red-bg: #fdecea;
+      --orange: #d97706;
+      --orange-bg: #fef3c7;
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --border: #dbe2ef;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      padding: 20px 18px;
+      box-shadow: 0 4px 16px rgba(21, 37, 77, 0.2);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .header-logo {
+      width: 68px;
+      height: 68px;
+      background: #fff;
+      border-radius: 50%;
+      padding: 4px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .header-text h1 {
+      font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .header-text p {
+      font-size: 0.9rem;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 22px auto 48px;
+      padding: 0 16px;
+    }
+
+    /* Özet Metrik Şeridi */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--navy);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .kpi-card.green { border-top-color: var(--green); }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .kpi-value { font-size: 1.35rem; font-weight: 800; color: var(--navy); margin-top: 2px; }
+    .kpi-card.green .kpi-value { color: var(--green); }
+
+    /* Sekmeler */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-dark); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: #17613c; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+    .btn-outline:hover { background: #eef2ff; }
+
+    .upload-zone {
+      border: 2px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      background: #f8fafc;
+      margin: 10px 0 14px;
+    }
+
+    .upload-zone input[type="file"] {
+      margin-top: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Form Grid (Mod 2) */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+
+    details {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      background: #f8fafc;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 0.92rem;
+    }
+
+    /* Sonuç Kartı */
+    .result-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 18px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 14px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      margin-top: 10px;
+      font-weight: 500;
+    }
+
+    .alert-high { background: var(--red-bg); color: #991b1b; border-left: 4px solid var(--red); }
+    .alert-med { background: var(--orange-bg); color: #92400e; border-left: 4px solid var(--orange); }
+    .alert-low { background: var(--green-bg); color: #14532d; border-left: 4px solid var(--green); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .badge-high { background: var(--red-bg); color: var(--red); }
+    .badge-med { background: var(--orange-bg); color: var(--orange); }
+    .badge-low { background: var(--green-bg); color: var(--green); }
+
+    /* Tablolar */
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #f1f5f9; color: var(--navy); font-weight: 700; }
+    tr.highlight td { background: #eef4ff; font-weight: 700; }
+
+    .plots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .plot-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fff;
+      text-align: center;
+    }
+
+    .plot-card img { width: 100%; height: auto; border-radius: 6px; }
+    .plot-card p { font-size: 0.84rem; color: var(--muted); margin-top: 6px; font-weight: 600; }
+
+    pre.arch-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <img src="baibu_logo.png" alt="BAİBÜ Logosu" class="header-logo" />
+    <div class="header-text">
+      <h1>Yazılım Modülü Hata Riski Tahmin Sistemi (NASA KC1)</h1>
+      <p>PyTorch ile Sıfırdan Geliştirilen <strong>DefectMLP (21→16→1)</strong> Canlı Web Uygulaması</p>
+      <p style="font-size: 0.82rem; opacity: 0.85; margin-top: 2px;">
+        Hatice Kübra OCAK &amp; İmge Su ÇAKMAK &nbsp;|&nbsp; Bolu Abant İzzet Baysal Üniversitesi &nbsp;|&nbsp; Ders Sorumlusu: Ümit Şentürk
+      </p>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- KPI Şeridi -->
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <!-- Sekmeler -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab1', this)">📂 Mod 1: Toplu CSV Analizi</button>
+    <button class="tab-btn" onclick="switchTab('tab2', this)">🎛️ Mod 2: Tekli Modül Testi</button>
+    <button class="tab-btn" onclick="switchTab('tab3', this)">🧠 Model Özeti ve Poster Grafikleri</button>
+  </div>
+
+  <!-- ==================== MOD 1: TOPLU CSV ==================== -->
+  <section id="tab1" class="tab-panel active">
+    <div class="card">
+      <h2>Toplu Yazılım Modülü Risk Tahmini (.csv)</h2>
+      <p style="font-size: 0.92rem; color: var(--muted);">
+        NASA KC1 formatındaki 21 statik kod metriğini içeren bir <code>.csv</code> dosyası yükleyin.
+        Dosyada gerçek etiket sütunu (<code>defects</code>) varsa anlık <strong>F1, MCC, ROC-AUC ve Karışıklık Matrisi</strong> otomatik hesaplanır.
+      </p>
+
+      <div class="upload-zone">
+        <strong>CSV Dosyası Seçin</strong><br />
+        <input type="file" id="csvInput" accept=".csv" />
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-green" onclick="loadBuiltInSampleCSV()">⚡ Hazır Örnek Test CSV'sini Dene (10 Gerçek Modül)</button>
+        <a class="btn btn-outline" href="ornek_test_verisi_etiketli.csv" download>📥 Örnek Etiketli CSV İndir</a>
+        <a class="btn btn-outline" href="ornek_test_verisi.csv" download>📥 Örnek Etiketsiz CSV İndir</a>
+      </div>
+
+      <div id="batchOutput"></div>
+    </div>
+  </section>
+
+  <!-- ==================== MOD 2: TEKLİ TEST ==================== -->
+  <section id="tab2" class="tab-panel">
+    <div class="card">
+      <h2>Tekli Yazılım Modülü Risk Analizi</h2>
+      <div class="btn-row">
+        <button class="btn btn-green" onclick="fillRandomModule()">🎲 Rastgele Gerçek Modül Getir</button>
+        <label style="display:flex; align-items:center; gap:6px; font-size:0.9rem; cursor:pointer;">
+          <input type="checkbox" id="showTrueLabel" />
+          Gerçek Etiketi Göster (Sunum Doğrulaması)
+        </label>
+      </div>
+
+      <h3 style="font-size: 0.98rem; color: var(--navy); margin-top: 10px;">Temel Kod Metrikleri</h3>
+      <div class="form-grid" id="primaryFields"></div>
+
+      <details>
+        <summary>Diğer Halstead ve Operatör/Operand Metrikleri (Opsiyonel)</summary>
+        <div class="form-grid" id="secondaryFields"></div>
+      </details>
+
+      <div class="btn-row" style="margin-top: 16px;">
+        <button class="btn btn-primary" onclick="runSinglePrediction()" style="width:100%; justify-content:center; padding:12px;">
+          🔍 Hata Riskini Tahmin Et
+        </button>
+      </div>
+
+      <div id="singleResult"></div>
+    </div>
+  </section>
+
+  <!-- ==================== MOD 3: MODEL ÖZETİ ==================== -->
+  <section id="tab3" class="tab-panel">
+    <div class="card">
+      <h2>Sıfırdan Kurulan PyTorch Sinir Ağı Mimarisi</h2>
+      <pre class="arch-box" id="archSummary"></pre>
+    </div>
+
+    <div class="card">
+      <h2>Deney 1 (5-Katlı CV) ve Deney 2 (Final Test) Karşılaştırması</h2>
+      <div class="table-wrap" id="cvTableWrap"></div>
+      <div class="table-wrap" id="testTableWrap" style="margin-top: 18px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>300 DPI Akademik Poster Grafikleri</h2>
+      <div class="plots-grid">
+        <div class="plot-card">
+          <img src="poster_grafikler/fig1_mimari_karsilastirma.png" alt="Mimari Karşılaştırma" />
+          <p>Şekil 1: 5-Katlı CV Mimari Karşılaştırması</p>
+        </div>
+        <div class="plot-card">
+          <img src="poster_grafikler/fig2_karisiklik_matrisi.png" alt="Karışıklık Matrisi" />
+          <p>Şekil 2: Final Test Karışıklık Matrisi</p>
+        </div>
+        <div class="plot-card">
+          <img src="poster_grafikler/fig3_egitim_kayip_egrisi.png" alt="Eğitim Kayıp Eğrisi" />
+          <p>Şekil 3: Eğitim ve Doğrulama Kayıp Eğrisi</p>
+        </div>
+        <div class="plot-card">
+          <img src="poster_grafikler/fig4_roc_egrisi.png" alt="ROC-AUC Eğrisi" />
+          <p>Şekil 4: Final Test ROC-AUC Karşılaştırması</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Bolu Abant İzzet Baysal Üniversitesi — Yapay Sinir Ağları Dersi Proje Sergisi &nbsp;|&nbsp; İletişim: 223405052@ogrenci.ibu.edu.tr
+</footer>
+
+<script>
+const FEATURE_LABELS_TR = {
+  "loc": "Kod Satırı Sayısı (loc)",
+  "v(g)": "Döngüsel Karmaşıklık (v(g))",
+  "ev(g)": "Temel Karmaşıklık (ev(g))",
+  "iv(g)": "Tasarım Karmaşıklığı (iv(g))",
+  "n": "Halstead Uzunluğu (n)",
+  "v": "Halstead Hacmi (v)",
+  "l": "Halstead Program Seviyesi (l)",
+  "d": "Halstead Zorluk Derecesi (d)",
+  "i": "Halstead Zeka İçeriği (i)",
+  "e": "Halstead Eforu (e)",
+  "b": "Halstead Tahmini Hata (b)",
+  "t": "Halstead Zaman Tahmini (t)",
+  "lOCode": "Yürütülebilir Kod Satırı (lOCode)",
+  "lOComment": "Yorum Satırı Sayısı (lOComment)",
+  "lOBlank": "Boş Satır Sayısı (lOBlank)",
+  "locCodeAndComment": "Kod+Yorum Satırı (locCodeAndComment)",
+  "uniq_Op": "Benzersiz Operatör (uniq_Op)",
+  "uniq_Opnd": "Benzersiz Operand (uniq_Opnd)",
+  "total_Op": "Toplam Operatör (total_Op)",
+  "total_Opnd": "Toplam Operand (total_Opnd)",
+  "branchCount": "Dallanma Sayısı (branchCount)"
+};
+
+const PRIMARY_FEATURES = ["loc", "v(g)", "ev(g)", "iv(g)", "n", "v", "d", "b", "lOCode", "lOComment", "branchCount"];
+
+let MODEL_DATA = null;
+let currentTrueLabel = null;
+
+function switchTab(id, btn) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+}
+
+// PyTorch DefectMLP birebir ileri yayılım (forward pass)
+function predictSingleRow(featureObj) {
+  const fNames = MODEL_DATA.feature_names;
+  let x = fNames.map((col, i) => {
+    const raw = parseFloat(featureObj[col]);
+    const val = Number.isFinite(raw) ? raw : MODEL_DATA.imputer_medians[i];
+    return (val - MODEL_DATA.scaler_mean[i]) / MODEL_DATA.scaler_scale[i];
+  });
+
+  for (const layer of MODEL_DATA.layers) {
+    if (layer.type === "linear") {
+      const out = new Array(layer.bias.length);
+      for (let r = 0; r < layer.weight.length; r++) {
+        let sum = layer.bias[r];
+        const wRow = layer.weight[r];
+        for (let c = 0; c < wRow.length; c++) sum += wRow[c] * x[c];
+        out[r] = sum;
+      }
+      x = out;
+    } else if (layer.type === "batchnorm1d") {
+      x = x.map((v, i) => {
+        const norm = (v - layer.running_mean[i]) / Math.sqrt(layer.running_var[i] + layer.eps);
+        return norm * layer.weight[i] + layer.bias[i];
+      });
+    } else if (layer.type === "relu") {
+      x = x.map(v => (v > 0 ? v : 0));
+    }
+  }
+  const prob = 1 / (1 + Math.exp(-x[0]));
+  return prob;
+}
+
+// Gelecek Geliştirme İskeleti (Placeholder)
+function getRecommendation(riskScore, features) {
+  const loc = parseFloat(features["loc"] || 0);
+  const vg = parseFloat(features["v(g)"] || 0);
+  if (riskScore >= 0.65) {
+    const notes = [];
+    if (vg > 10) notes.push("yüksek döngüsel karmaşıklığı (v(g)) azaltmak için fonksiyonu bölün");
+    if (loc > 50) notes.push("uzun kod bloğunu daha küçük modüllere ayırın");
+    const extra = notes.length ? ` Öncelikli aksiyon: ${notes.join(", ")}.` : "";
+    return `Yüksek Hata Riski: Üretime alınmadan önce kıdemli geliştirici kod incelemesi (Code Review) ve ek birim testleri önerilir.${extra}`;
+  } else if (riskScore >= 0.35) {
+    return "Orta Hata Riski: Dallanma test kapsamının (branch coverage) artırılması ve sınır durumlarının kontrol edilmesi önerilir.";
+  }
+  return "Düşük Hata Riski: Modül metrikleri sağlıklı aralıkta görünüyor; standart CI/CD test süreci yeterlidir.";
+}
+
+function riskBadgeHtml(prob) {
+  if (prob >= 0.65) return '<span class="badge badge-high">🔴 Yüksek Risk</span>';
+  if (prob >= 0.35) return '<span class="badge badge-med">🟠 Orta Risk</span>';
+  return '<span class="badge badge-low">🟢 Düşük Risk</span>';
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/).filter(l => l.trim().length > 0);
+  if (lines.length < 2) return [];
+  const sep = lines[0].includes(";") && !lines[0].includes(",") ? ";" : ",";
+  const headers = lines[0].split(sep).map(h => h.trim().replace(/^"|"$/g, ""));
+  return lines.slice(1).map(line => {
+    const cols = line.split(sep).map(c => c.trim().replace(/^"|"$/g, ""));
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = cols[i]);
+    return obj;
+  });
+}
+
+function computeBinaryMetrics(yTrue, yPred, yProb) {
+  let tp = 0, tn = 0, fp = 0, fn = 0;
+  for (let i = 0; i < yTrue.length; i++) {
+    if (yTrue[i] === 1 && yPred[i] === 1) tp++;
+    else if (yTrue[i] === 0 && yPred[i] === 0) tn++;
+    else if (yTrue[i] === 0 && yPred[i] === 1) fp++;
+    else fn++;
+  }
+  const acc = (tp + tn) / Math.max(yTrue.length, 1);
+  const prec = tp / Math.max(tp + fp, 1);
+  const rec = tp / Math.max(tp + fn, 1);
+  const f1 = (prec + rec) > 0 ? (2 * prec * rec) / (prec + rec) : 0;
+  const denom = Math.sqrt((tp + fp) * (tp + fn) * (tn + fp) * (tn + fn));
+  const mcc = denom > 0 ? ((tp * tn) - (fp * fn)) / denom : 0;
+
+  // ROC-AUC (trapezoidal)
+  let auc = null;
+  if (tp + fn > 0 && tn + fp > 0) {
+    const pairs = yProb.map((p, i) => ({ p, y: yTrue[i] })).sort((a, b) => b.p - a.p);
+    let tprPrev = 0, fprPrev = 0, tpC = 0, fpC = 0, area = 0;
+    const P = tp + fn, N = tn + fp;
+    for (const item of pairs) {
+      if (item.y === 1) tpC++; else fpC++;
+      const tpr = tpC / P, fpr = fpC / N;
+      area += (fpr - fprPrev) * (tpr + tprPrev) / 2;
+      tprPrev = tpr; fprPrev = fpr;
+    }
+    auc = area;
+  }
+  return { tp, tn, fp, fn, acc, prec, rec, f1, mcc, auc };
+}
+
+function renderBatchPredictions(rows) {
+  const outDiv = document.getElementById("batchOutput");
+  if (!rows.length) {
+    outDiv.innerHTML = '<div class="alert alert-high">CSV dosyası boş veya okunamadı.</div>';
+    return;
+  }
+  const missing = MODEL_DATA.feature_names.filter(c => !(c in rows[0]));
+  if (missing.length) {
+    outDiv.innerHTML = `<div class="alert alert-high">Eksik özellik sütunları: <code>${missing.join(", ")}</code></div>`;
+    return;
+  }
+
+  const labelKey = Object.keys(rows[0]).find(k => ["defects", "defect", "label", "target", "y"].includes(k.toLowerCase()));
+  const probs = [], preds = [], yTrue = [];
+
+  for (const r of rows) {
+    const p = predictSingleRow(r);
+    probs.push(p);
+    preds.push(p >= 0.5 ? 1 : 0);
+    if (labelKey !== undefined) {
+      const v = String(r[labelKey]).trim().toLowerCase();
+      if (["1", "1.0", "true", "yes"].includes(v)) yTrue.push(1);
+      else if (["0", "0.0", "false", "no"].includes(v)) yTrue.push(0);
+    }
+  }
+
+  const hasLabels = labelKey !== undefined && yTrue.length === rows.length;
+  const riskyCount = preds.reduce((a, b) => a + b, 0);
+  const avgProb = (probs.reduce((a, b) => a + b, 0) / probs.length) * 100;
+
+  let html = `
+    <div class="kpi-grid" style="margin-top: 14px;">
+      <div class="kpi-card"><div class="kpi-label">Analiz Edilen Modül</div><div class="kpi-value">${rows.length}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Riskli Tahmin</div><div class="kpi-value">${riskyCount} (%${(100 * riskyCount / rows.length).toFixed(1)})</div></div>
+      <div class="kpi-card green"><div class="kpi-label">Ortalama Risk</div><div class="kpi-value">%${avgProb.toFixed(1)}</div></div>
+    </div>
+  `;
+
+  if (hasLabels) {
+    const m = computeBinaryMetrics(yTrue, preds, probs);
+    html += `
+      <div class="alert alert-low">
+        Gerçek etiket sütunu (<code>${labelKey}</code>) algılandı! Canlı performans:
+        <strong>F1:</strong> ${m.f1.toFixed(4)} &nbsp;|&nbsp;
+        <strong>MCC:</strong> ${m.mcc.toFixed(4)} &nbsp;|&nbsp;
+        <strong>Recall:</strong> ${m.rec.toFixed(4)} &nbsp;|&nbsp;
+        <strong>Precision:</strong> ${m.prec.toFixed(4)}
+        ${m.auc !== null ? ` &nbsp;|&nbsp; <strong>ROC-AUC:</strong> ${m.auc.toFixed(4)}` : ""}
+        &nbsp;|&nbsp; <strong>CM:</strong> [TN:${m.tn}, FP:${m.fp}, FN:${m.fn}, TP:${m.tp}]
+      </div>
+    `;
+  }
+
+  html += `<div class="table-wrap"><table><thead><tr>
+    <th>#</th><th>Kod Satırı (loc)</th><th>Karmaşıklık v(g)</th><th>Risk Olasılığı</th><th>Tahmin</th><th>Risk Seviyesi</th>
+    ${hasLabels ? "<th>Gerçek</th><th>Durum</th>" : ""}
+  </tr></thead><tbody>`;
+
+  rows.forEach((r, idx) => {
+    const p = probs[idx], pr = preds[idx];
+    html += `<tr>
+      <td>${idx + 1}</td>
+      <td>${r["loc"]}</td>
+      <td>${r["v(g)"]}</td>
+      <td><strong>%${(p * 100).toFixed(2)}</strong></td>
+      <td>${pr === 1 ? "Hatalı / Riskli (1)" : "Temiz (0)"}</td>
+      <td>${riskBadgeHtml(p)}</td>
+      ${hasLabels ? `<td>${yTrue[idx] === 1 ? "Hatalı (1)" : "Temiz (0)"}</td><td>${yTrue[idx] === pr ? "✅" : "❌"}</td>` : ""}
+    </tr>`;
+  });
+
+  html += `</tbody></table></div>`;
+  outDiv.innerHTML = html;
+}
+
+function loadBuiltInSampleCSV() {
+  renderBatchPredictions(MODEL_DATA.sample_modules);
+}
+
+function fillRandomModule() {
+  const list = MODEL_DATA.sample_modules;
+  const pick = list[Math.floor(Math.random() * list.length)];
+  currentTrueLabel = parseInt(pick["defects"], 10);
+  MODEL_DATA.feature_names.forEach(col => {
+    const el = document.getElementById(`f_${col}`);
+    if (el) el.value = Number(pick[col]).toFixed(2);
+  });
+  runSinglePrediction();
+}
+
+function runSinglePrediction() {
+  const features = {};
+  MODEL_DATA.feature_names.forEach(col => {
+    const el = document.getElementById(`f_${col}`);
+    features[col] = el ? parseFloat(el.value) : 0;
+  });
+  const prob = predictSingleRow(features);
+  const pred = prob >= 0.5 ? 1 : 0;
+  const pct = (prob * 100).toFixed(2);
+  const color = prob >= 0.65 ? "#c0392b" : (prob >= 0.35 ? "#d97706" : "#1f7a4c");
+  const alertCls = prob >= 0.65 ? "alert-high" : (prob >= 0.35 ? "alert-med" : "alert-low");
+  const rec = getRecommendation(prob, features);
+  const showTrue = document.getElementById("showTrueLabel").checked;
+
+  document.getElementById("singleResult").innerHTML = `
+    <div class="result-box">
+      <div class="kpi-grid" style="margin-bottom: 6px;">
+        <div class="kpi-card"><div class="kpi-label">Hata Riski Olasılığı</div><div class="kpi-value" style="color:${color}">%${pct}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Risk Kategorisi</div><div class="kpi-value" style="font-size:1.1rem;">${riskBadgeHtml(prob)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Model Kararı</div><div class="kpi-value" style="font-size:1.05rem;">${pred === 1 ? "Hatalı / Riskli (1)" : "Temiz (0)"}</div></div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%; background:${color};"></div></div>
+      <div class="alert ${alertCls}"><strong>Öneri:</strong> ${rec}</div>
+      ${showTrue && currentTrueLabel !== null ? `<div class="alert alert-low" style="background:#eef4ff; color:#1e3a8a; border-left-color:#213770;">📌 <strong>Seçilen Gerçek Modülün NASA KC1 Etiketi:</strong> ${currentTrueLabel === 1 ? "Hatalı (1)" : "Temiz (0)"}</div>` : ""}
+    </div>
+  `;
+}
+
+async function initApp() {
+  const res = await fetch("model_data.json");
+  MODEL_DATA = await res.json();
+
+  const exp = MODEL_DATA.experiment_results;
+  const bestTest = exp.final_test_ysa;
+  const bestCV = exp.cv_ysa_results.find(r => r.name === MODEL_DATA.model_name).cv_metrics;
+
+  document.getElementById("kpiGrid").innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">Aktif PyTorch Modeli</div><div class="kpi-value">${MODEL_DATA.model_name}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Parametre Sayısı</div><div class="kpi-value">${MODEL_DATA.param_count}</div></div>
+    <div class="kpi-card green"><div class="kpi-label">5-Katlı CV F1 / MCC</div><div class="kpi-value">${bestCV.f1.mean.toFixed(3)} / ${bestCV.mcc.mean.toFixed(3)}</div></div>
+    <div class="kpi-card green"><div class="kpi-label">CV ROC-AUC</div><div class="kpi-value">${bestCV.roc_auc.mean.toFixed(4)}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Final Test Recall</div><div class="kpi-value">%${(bestTest.recall * 100).toFixed(1)}</div></div>
+  `;
+
+  // Mod 2 giriş alanlarını oluştur
+  const pDiv = document.getElementById("primaryFields");
+  const sDiv = document.getElementById("secondaryFields");
+  MODEL_DATA.feature_names.forEach((col, i) => {
+    const label = FEATURE_LABELS_TR[col] || col;
+    const med = Number(MODEL_DATA.imputer_medians[i]).toFixed(2);
+    const html = `<div class="field"><label for="f_${col}">${label}</label><input type="number" step="any" min="0" id="f_${col}" value="${med}" /></div>`;
+    if (PRIMARY_FEATURES.includes(col)) pDiv.innerHTML += html;
+    else sDiv.innerHTML += html;
+  });
+
+  // Mod 3 mimari ve tablolar
+  document.getElementById("archSummary").textContent = exp.best_architecture.architecture_summary;
+
+  const bl = exp.cv_baseline;
+  let cvHtml = `<table><thead><tr><th>Model</th><th>Parametre</th><th>CV F1 (±SS)</th><th>CV MCC (±SS)</th><th>CV ROC-AUC</th></tr></thead><tbody>`;
+  cvHtml += `<tr><td>${bl.name}</td><td>${bl.param_count}</td><td>${bl.cv_metrics.f1.mean.toFixed(4)} ± ${bl.cv_metrics.f1.std.toFixed(4)}</td><td>${bl.cv_metrics.mcc.mean.toFixed(4)} ± ${bl.cv_metrics.mcc.std.toFixed(4)}</td><td>${bl.cv_metrics.roc_auc.mean.toFixed(4)}</td></tr>`;
+  for (const r of exp.cv_ysa_results) {
+    const cls = r.name === MODEL_DATA.model_name ? ' class="highlight"' : "";
+    cvHtml += `<tr${cls}><td>${r.name}</td><td>${r.param_count}</td><td>${r.cv_metrics.f1.mean.toFixed(4)} ± ${r.cv_metrics.f1.std.toFixed(4)}</td><td>${r.cv_metrics.mcc.mean.toFixed(4)} ± ${r.cv_metrics.mcc.std.toFixed(4)}</td><td>${r.cv_metrics.roc_auc.mean.toFixed(4)}</td></tr>`;
+  }
+  cvHtml += `</tbody></table>`;
+  document.getElementById("cvTableWrap").innerHTML = cvHtml;
+
+  const lrT = exp.final_test_baseline;
+  document.getElementById("testTableWrap").innerHTML = `
+    <table><thead><tr><th>Final Test Modeli (n=422)</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>MCC</th><th>ROC-AUC</th></tr></thead><tbody>
+      <tr class="highlight"><td>En İyi YSA (${MODEL_DATA.model_name})</td><td>${bestTest.accuracy.toFixed(4)}</td><td>${bestTest.precision.toFixed(4)}</td><td>${bestTest.recall.toFixed(4)}</td><td>${bestTest.f1.toFixed(4)}</td><td>${bestTest.mcc.toFixed(4)}</td><td>${bestTest.roc_auc.toFixed(4)}</td></tr>
+      <tr><td>Lojistik Regresyon (Baseline)</td><td>${lrT.accuracy.toFixed(4)}</td><td>${lrT.precision.toFixed(4)}</td><td>${lrT.recall.toFixed(4)}</td><td>${lrT.f1.toFixed(4)}</td><td>${lrT.mcc.toFixed(4)}</td><td>${lrT.roc_auc.toFixed(4)}</td></tr>
+    </tbody></table>
+  `;
+
+  document.getElementById("csvInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => renderBatchPredictions(parseCSV(ev.target.result));
+    reader.readAsText(file, "utf-8");
+  });
+}
+
+initApp();
+</script>
+</body>
+</html>

@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akademik Poster — YSA ile Yazılım Hata Tahmini (NASA KC1)</title>
+  <style>
+    /* =========================================================================
+       A2 PORTRAIT SAYFA VE BASKI AYARLARI (420mm x 594mm)
+       ========================================================================= */
+    @page {
+      size: 420mm 594mm;
+      margin: 0;
+    }
+
+    :root {
+      --navy: #213770;
+      --navy-dark: #162650;
+      --green: #1f7a4c;
+      --green-bg: #eef7f2;
+      --text: #1c1f24;
+      --muted: #4b5563;
+      --border: #213770;
+      --bg-page: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      background: var(--bg-page);
+      font-family: "Segoe UI", "DejaVu Sans", Arial, Helvetica, sans-serif;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 0 36px;
+    }
+
+    /* Ekran içi yazdırma çubuğu (baskıda gizlenir) */
+    .screen-toolbar {
+      width: 420mm;
+      max-width: 96vw;
+      background: #111827;
+      color: #f9fafb;
+      padding: 10px 18px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .screen-toolbar button {
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .screen-toolbar button:hover {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    /* Ana A2 Poster Tuvali */
+    .poster {
+      width: 420mm;
+      height: 594mm;
+      background: #ffffff;
+      padding: 13mm 14mm 12mm 14mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+    }
+
+    /* =========================================================================
+       ÜST BAŞLIK (HEADER)
+       ========================================================================= */
+    .header {
+      display: grid;
+      grid-template-columns: 44mm 1fr;
+      align-items: center;
+      gap: 10mm;
+      padding-bottom: 5.5mm;
+      border-bottom: 1.4mm solid var(--navy);
+      margin-bottom: 6mm;
+    }
+
+    .logo-box {
+      width: 42mm;
+      height: 42mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-box img {
+      width: 41mm;
+      height: 41mm;
+      object-fit: contain;
+    }
+
+    .title-block {
+      text-align: center;
+      padding-right: 12mm;
+    }
+
+    .title-block h1 {
+      color: var(--navy);
+      font-size: 27pt;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.2px;
+      margin-bottom: 3.5mm;
+    }
+
+    .authors {
+      font-size: 13.5pt;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 1.8mm;
+    }
+
+    .affiliation {
+      font-size: 10.5pt;
+      color: #374151;
+    }
+
+    /* =========================================================================
+       3 SÜTUNLU ANA GÖVDE (PDF REFERANSINA UYGUN ORANLAR)
+       ========================================================================= */
+    .columns {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 0.90fr 1.28fr 0.90fr;
+      gap: 6.5mm;
+      min-height: 0;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 5.5mm;
+      min-height: 0;
+    }
+
+    /* Bölüm Kartları */
+    .section {
+      border: 0.6mm solid var(--navy);
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .section.green {
+      border-color: var(--green);
+      background: var(--green-bg);
+    }
+
+    .section.grow {
+      flex: 1;
+    }
+
+    .section-header {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 2.6mm 3.8mm;
+      display: flex;
+      align-items: center;
+      gap: 3mm;
+      font-size: 14.5pt;
+      font-weight: 700;
+      letter-spacing: 0.1px;
+    }
+
+    .section.green .section-header {
+      background: var(--green);
+    }
+
+    .badge {
+      width: 6.8mm;
+      height: 6.8mm;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--navy);
+      font-size: 11.5pt;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section.green .badge {
+      color: var(--green);
+    }
+
+    .section-body {
+      padding: 3.8mm 4.2mm;
+      font-size: 10.6pt;
+      line-height: 1.44;
+    }
+
+    .section-body p {
+      margin-bottom: 2.6mm;
+      text-align: justify;
+    }
+
+    .section-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-body ul {
+      padding-left: 4.5mm;
+      margin: 0;
+    }
+
+    .section-body li {
+      margin-bottom: 2.2mm;
+      text-align: justify;
+    }
+
+    .section-body li:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-body li::marker {
+      color: var(--navy);
+    }
+
+    .section.green .section-body li::marker {
+      color: var(--green);
+    }
+
+    .lead-label {
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    /* =========================================================================
+       ŞEKİLLER, GRAFİKLER VE TABLO
+       ========================================================================= */
+    .figure {
+      margin: 2.2mm 0 3.2mm;
+      text-align: center;
+    }
+
+    .figure img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .fig-main img {
+      max-height: 82mm;
+      object-fit: contain;
+    }
+
+    .fig-pair {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 3mm;
+      align-items: center;
+      margin-bottom: 1.5mm;
+    }
+
+    .fig-pair img {
+      width: 100%;
+      max-height: 64mm;
+      object-fit: contain;
+    }
+
+    .fig-roc-row {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 4mm;
+      align-items: center;
+      margin: 2mm 0 3mm;
+    }
+
+    .fig-roc-row img {
+      width: 100%;
+      max-height: 62mm;
+      object-fit: contain;
+    }
+
+    .caption {
+      font-size: 9pt;
+      line-height: 1.35;
+      color: #2c3440;
+      text-align: left;
+      margin-top: 1.5mm;
+    }
+
+    .caption strong {
+      color: var(--navy);
+    }
+
+    /* Akademik Booktabs Tablo */
+    .table-title {
+      font-size: 9.5pt;
+      margin: 2.5mm 0 1.5mm;
+      color: #1f2937;
+    }
+
+    .table-title strong {
+      color: var(--navy);
+    }
+
+    table.academic {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9pt;
+      margin-bottom: 2mm;
+    }
+
+    table.academic thead th {
+      border-top: 0.65mm solid #111827;
+      border-bottom: 0.45mm solid #111827;
+      padding: 1.8mm 1.6mm;
+      text-align: center;
+      font-weight: 700;
+      color: #111827;
+      background: #f8fafc;
+    }
+
+    table.academic thead th:first-child {
+      text-align: left;
+    }
+
+    table.academic tbody td {
+      padding: 1.55mm 1.6mm;
+      text-align: center;
+      border-bottom: 0.25mm solid #d1d5db;
+    }
+
+    table.academic tbody td:first-child {
+      text-align: left;
+      font-weight: 600;
+    }
+
+    table.academic tbody tr.highlight {
+      background: #eef4ff;
+      font-weight: 700;
+      color: var(--navy-dark);
+    }
+
+    table.academic tbody tr:last-child td {
+      border-bottom: 0.65mm solid #111827;
+    }
+
+    /* Ana Bulgu Kutusu (Orta Sütun Altı) */
+    .key-finding {
+      border: 0.65mm solid var(--green);
+      background: var(--green-bg);
+      padding: 3.8mm 4.5mm;
+      font-size: 10.6pt;
+      line-height: 1.45;
+      text-align: justify;
+    }
+
+    .key-finding strong {
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    /* Kaynaklar */
+    .refs {
+      font-size: 8.6pt;
+      line-height: 1.38;
+      color: #27272a;
+    }
+
+    .refs p {
+      margin-bottom: 1.9mm;
+      text-align: left;
+      padding-left: 5.5mm;
+      text-indent: -5.5mm;
+    }
+
+    /* İletişim + QR Kodu */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 27mm;
+      gap: 3.5mm;
+      align-items: center;
+    }
+
+    .qr-box {
+      width: 28mm;
+      height: 28mm;
+      border: 0.45mm solid var(--navy);
+      border-radius: 1.5mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      padding: 1mm;
+    }
+
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Alt Bilgi Çubuğu (Footer) */
+    .footer {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 2.8mm 5mm;
+      margin-top: 5.5mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10pt;
+      font-weight: 500;
+    }
+
+    /* Ağ Mimarisi SVG Kutusu */
+    .arch-svg-wrap {
+      background: #fafcff;
+      border: 0.3mm solid #dbeafe;
+      border-radius: 2mm;
+      padding: 2mm 1mm 1.5mm;
+      margin-bottom: 1.8mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+        margin: 0;
+      }
+      .screen-toolbar {
+        display: none !important;
+      }
+      .poster {
+        box-shadow: none;
+        margin: 0;
+        width: 420mm;
+        height: 594mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Yalnızca ekranda görünen PDF çıktı çubuğu -->
+  <div class="screen-toolbar">
+    <span><strong>A2 Akademik Poster Önizlemesi (42 × 59.4 cm)</strong> — Yazdırırken <em>"Arka Plan Grafikleri"</em> seçeneğini açık bırakın ve ölçeği <em>%100</em> yapın.</span>
+    <button onclick="window.print()">PDF Olarak Kaydet / Yazdır (A2)</button>
+  </div>
+
+  <div class="poster">
+    <!-- =======================================================================
+         BAŞLIK ALANI
+         ======================================================================= -->
+    <header class="header">
+      <div class="logo-box">
+        <img src="baibu_logo.png" alt="Bolu Abant İzzet Baysal Üniversitesi Logosu" />
+      </div>
+      <div class="title-block">
+        <h1>Dengesiz Kod Verisinde Kompakt YSA Yeterli:<br>NASA KC1 ile Yazılım Hata Tahmini</h1>
+        <div class="authors">Hatice Kübra OCAK, İmge Su ÇAKMAK</div>
+        <div class="affiliation">
+          Bilgisayar Mühendisliği Bölümü, Mühendislik Fakültesi, Bolu Abant İzzet Baysal Üniversitesi &nbsp;|&nbsp; Ders Sorumlusu: Ümit Şentürk
+        </div>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         3 SÜTUNLU ANA İÇERİK
+         ======================================================================= -->
+    <main class="columns">
+
+      <!-- ==================== SÜTUN 1: GİRİŞ, AMAÇ, YÖNTEM ==================== -->
+      <div class="col">
+        <section class="section">
+          <div class="section-header"><span class="badge">1</span> Giriş</div>
+          <div class="section-body">
+            <p>
+              Yazılım proje yönetiminde hatalı modüllerin erken aşamada tespiti, kod inceleme (Code Review) ve test kaynaklarının en riskli bileşenlere odaklanmasını sağlar [2]. Statik kod metriklerinden (kod satırı, döngüsel karmaşıklık, Halstead ölçütleri) öğrenen Yapay Sinir Ağları (YSA), geri yayılım ile doğrusal olmayan örüntüleri yakalayabilir [4].
+            </p>
+            <p>
+              Gerçek yazılım projelerinde hatalı modüller azınlıktadır: <strong>NASA KC1</strong> veri setinde modüllerin yalnızca <strong>%15,46'sı</strong> (326/2109) hatalıdır [1]. Bu dengesiz yapıda doğruluk (Accuracy) yanıltıcıdır; bu nedenle sınıf ağırlıklandırması ve F1/MCC metrikleri zorunludur [5].
+            </p>
+          </div>
+        </section>
+
+        <section class="section green">
+          <div class="section-header"><span class="badge">2</span> Amaç</div>
+          <div class="section-body">
+            <p>
+              Hazır sınıflandırıcı kullanmadan <strong>PyTorch</strong> ile sıfırdan tasarlanan esnek bir YSA mimarisinde katman/nöron kapasitesinin dengesiz yazılım hata tahminine etkisini ölçmek ve modeli doğrusal bir referans olan <strong>Lojistik Regresyon</strong> ile karşılaştırmak.
+            </p>
+          </div>
+        </section>
+
+        <section class="section grow">
+          <div class="section-header"><span class="badge">3</span> Yöntem</div>
+          <div class="section-body">
+            <!-- Sıfırdan DefectMLP 21-16-1 Mimari Diyagramı (SVG) -->
+            <div class="figure" style="margin-top: 0;">
+              <div class="arch-svg-wrap">
+                <svg viewBox="0 0 320 132" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Sütun Başlıkları -->
+                  <text x="48" y="14" text-anchor="middle" font-size="10.5" font-weight="700" fill="#213770">Giriş (21)</text>
+                  <text x="160" y="14" text-anchor="middle" font-size="10.5" font-weight="700" fill="#213770">Gizli (16)</text>
+                  <text x="160" y="25" text-anchor="middle" font-size="8.2" fill="#4b5563">BatchNorm + ReLU</text>
+                  <text x="270" y="14" text-anchor="middle" font-size="10.5" font-weight="700" fill="#213770">Çıkış (1)</text>
+                  <text x="270" y="25" text-anchor="middle" font-size="8.2" fill="#4b5563">Logit / Sigmoid</text>
+
+                  <!-- Bağlantılar (Giriş -> Gizli) -->
+                  <g stroke="#93a8d8" stroke-width="0.9" opacity="0.75">
+                    <line x1="56" y1="36" x2="152" y2="34"/><line x1="56" y1="36" x2="152" y2="54"/><line x1="56" y1="36" x2="152" y2="74"/><line x1="56" y1="36" x2="152" y2="94"/><line x1="56" y1="36" x2="152" y2="114"/>
+                    <line x1="56" y1="56" x2="152" y2="34"/><line x1="56" y1="56" x2="152" y2="54"/><line x1="56" y1="56" x2="152" y2="74"/><line x1="56" y1="56" x2="152" y2="94"/><line x1="56" y1="56" x2="152" y2="114"/>
+                    <line x1="56" y1="76" x2="152" y2="34"/><line x1="56" y1="76" x2="152" y2="54"/><line x1="56" y1="76" x2="152" y2="74"/><line x1="56" y1="76" x2="152" y2="94"/><line x1="56" y1="76" x2="152" y2="114"/>
+                    <line x1="56" y1="112" x2="152" y2="34"/><line x1="56" y1="112" x2="152" y2="54"/><line x1="56" y1="112" x2="152" y2="74"/><line x1="56" y1="112" x2="152" y2="94"/><line x1="56" y1="112" x2="152" y2="114"/>
+                  </g>
+
+                  <!-- Bağlantılar (Gizli -> Çıkış) -->
+                  <g stroke="#213770" stroke-width="1.05" opacity="0.8">
+                    <line x1="168" y1="34" x2="262" y2="74"/>
+                    <line x1="168" y1="54" x2="262" y2="74"/>
+                    <line x1="168" y1="74" x2="262" y2="74"/>
+                    <line x1="168" y1="94" x2="262" y2="74"/>
+                    <line x1="168" y1="114" x2="262" y2="74"/>
+                  </g>
+
+                  <!-- Giriş Nöronları -->
+                  <g fill="#ffffff" stroke="#213770" stroke-width="1.6">
+                    <circle cx="48" cy="36" r="7"/>
+                    <circle cx="48" cy="56" r="7"/>
+                    <circle cx="48" cy="76" r="7"/>
+                    <circle cx="48" cy="112" r="7"/>
+                  </g>
+                  <text x="48" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#213770">⋮</text>
+                  <g font-size="8.2" fill="#1f2937" text-anchor="end">
+                    <text x="36" y="39">loc</text>
+                    <text x="36" y="59">v(g)</text>
+                    <text x="36" y="79">Halstead</text>
+                    <text x="36" y="115">x21</text>
+                  </g>
+
+                  <!-- Gizli Nöronlar -->
+                  <g fill="#e8effc" stroke="#213770" stroke-width="1.6">
+                    <circle cx="160" cy="34" r="7"/>
+                    <circle cx="160" cy="54" r="7"/>
+                    <circle cx="160" cy="74" r="7"/>
+                    <circle cx="160" cy="94" r="7"/>
+                    <circle cx="160" cy="114" r="7"/>
+                  </g>
+                  <text x="160" y="128" text-anchor="middle" font-size="8" fill="#4b5563">16 Nöron (401 Parametre)</text>
+
+                  <!-- Çıkış Nöronu -->
+                  <circle cx="270" cy="74" r="9" fill="#eef7f2" stroke="#1f7a4c" stroke-width="2"/>
+                  <text x="270" y="96" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1f7a4c">Hata Riski</text>
+                  <text x="270" y="107" text-anchor="middle" font-size="8" fill="#4b5563">P(defects=1)</text>
+                </svg>
+              </div>
+              <div class="caption">
+                <strong>Şekil 1.</strong> En iyi çapraz doğrulama skorunu veren <code>DefectMLP</code> (21-16-1) mimarisi. Girişler: McCabe karmaşıklık, Halstead ve satır metrikleri [6].
+              </div>
+            </div>
+
+            <ul>
+              <li><span class="lead-label">Veri Seti:</span> NASA KC1 (OpenML v1); 2.109 C++ modülü, 21 sayısal metrik, 1.783 temiz (%84,54) ve 326 hatalı (%15,46) örnek, eksik değer yok.</li>
+              <li><span class="lead-label">Veri Sızıntısı Önleme:</span> <code>SimpleImputer(median)</code> ve <code>StandardScaler</code> yalnızca eğitim alt kümesine <code>fit</code>, doğrulama ve test setlerine <code>transform</code> edildi.</li>
+              <li><span class="lead-label">Dengesizlik Yönetimi:</span> <code>BCEWithLogitsLoss(pos_weight=5,455)</code> ile azınlık sınıfı kaybı dengelendi.</li>
+              <li><span class="lead-label">Eğitim &amp; Model:</span> PyTorch <code>nn.Module</code> [3], Kaiming/Xavier başlatma, <code>AdamW</code> (lr=1e-3, wd=1e-4), <code>ReduceLROnPlateau</code>, batch=64, 20 epoch sabırlı Early Stopping.</li>
+              <li><span class="lead-label">Deney 1 (5-Katlı Tabakalı CV):</span> 6 YSA mimarisi (<code>[4]</code>, <code>[8]</code>, <code>[16]</code>, <code>[32]</code>, <code>[32-16+DO]</code>, <code>[64-32+DO]</code>) ile Lojistik Regresyon (<code>balanced</code>) aynı bölmelerde kıyaslandı.</li>
+              <li><span class="lead-label">Deney 2 (Final Test):</span> Kazanan <code>YSA [16]</code>, %80 eğitim (1.433 eğitim + 254 doğrulama) / %20 test (422 modül: 65 hatalı) ayrımında sınandı.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== SÜTUN 2: BULGULAR + ANA BULGU ==================== -->
+      <div class="col">
+        <section class="section grow">
+          <div class="section-header"><span class="badge">4</span> Bulgular</div>
+          <div class="section-body">
+            <p>
+              5-katlı çapraz doğrulamada en yüksek performans ve en düşük varyans tek gizli katmanlı <strong>YSA [16]</strong> (401 parametre) ile elde edildi (<strong>CV F1 = 0,4483 ± 0,0168</strong>; <strong>CV MCC = 0,3438 ± 0,0235</strong>; <strong>CV ROC-AUC = 0,8059</strong>). Daha derin 2 katmanlı ağlar (1.345 ve 3.713 parametre) Dropout'a rağmen daha düşük F1 ve MCC üretti.
+            </p>
+
+            <!-- Şekil 2: Mimari Karşılaştırma -->
+            <div class="figure fig-main">
+              <img src="poster_grafikler/fig1_mimari_karsilastirma.png" alt="Mimari Karşılaştırma Grafiği" />
+              <div class="caption">
+                <strong>Şekil 2.</strong> 5-katlı tabakalı çapraz doğrulamada YSA mimarilerinin F1-Skoru ve MCC ortalamaları (± standart sapma). Kesikli çizgiler Lojistik Regresyon referans ortalamalarını gösterir.
+              </div>
+            </div>
+
+            <!-- Şekil 3: Karışıklık Matrisi + Kayıp Eğrisi -->
+            <div class="figure">
+              <div class="fig-pair">
+                <img src="poster_grafikler/fig2_karisiklik_matrisi.png" alt="Karışıklık Matrisi" />
+                <img src="poster_grafikler/fig3_egitim_kayip_egrisi.png" alt="Eğitim ve Doğrulama Kayıp Eğrisi" />
+              </div>
+              <div class="caption">
+                <strong>Şekil 3.</strong> Final test setinde <code>YSA [16]</code> karışıklık matrisi (solda; 65 hatalı modülün 43'ü yakalandı) ve eğitim/doğrulama kayıp eğrisi (sağda; Early Stopping en iyi noktası: Epoch 21).
+              </div>
+            </div>
+
+            <!-- Şekil 4 (ROC) + Final Test Özeti yan yana -->
+            <div class="fig-roc-row">
+              <div>
+                <img src="poster_grafikler/fig4_roc_egrisi.png" alt="ROC-AUC Eğrisi" />
+                <div class="caption">
+                  <strong>Şekil 4.</strong> Final test seti ROC eğrisi: <code>YSA [16]</code> (AUC=0,7868) vs Lojistik Regresyon (AUC=0,7922).
+                </div>
+              </div>
+              <div style="font-size: 9.8pt; line-height: 1.44; text-align: justify;">
+                <p style="margin-bottom: 2.2mm;">
+                  <strong>Final Test Analizi (n = 422):</strong> <code>YSA [16]</code>, 65 hatalı modülün <strong>43'ünü (%66,2 Recall)</strong> doğru yakalayarak 22 hatalı modülü kaçırmıştır (<code>FN = 22</code>, <code>FP = 97</code>, <code>TN = 260</code>).
+                </p>
+                <p style="margin-bottom: 2.2mm;">
+                  Eğitim 41. epoch'ta erken durdurma ile sonlanmış, en iyi doğrulama kaybı <strong>21. epoch</strong>'ta kaydedilmiştir.
+                </p>
+                <p>
+                  Tek test bölmesinde Lojistik Regresyon <code>F1 = 0,4410</code> ve <code>MCC = 0,3267</code> ile <code>YSA [16]</code>'nın (<code>F1 = 0,4195</code>, <code>MCC = 0,2989</code>) az farkla önünde yer almıştır.
+                </p>
+              </div>
+            </div>
+
+            <!-- Tablo 1: Tüm Modellerin Karşılaştırması -->
+            <div class="table-title"><strong>Tablo 1.</strong> 5-Katlı Çapraz Doğrulama (Deney 1) ve Final Test (Deney 2) Performans Karşılaştırması.</div>
+            <table class="academic">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Parametre</th>
+                  <th>CV F1 (±SS)</th>
+                  <th>CV MCC (±SS)</th>
+                  <th>Test F1</th>
+                  <th>Test MCC</th>
+                  <th>ROC-AUC (CV/Test)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Lojistik Regresyon</td>
+                  <td>22</td>
+                  <td>0,4397 ± 0,0230</td>
+                  <td>0,3275 ± 0,0335</td>
+                  <td><strong>0,4410</strong></td>
+                  <td><strong>0,3267</strong></td>
+                  <td>0,8024 / <strong>0,7922</strong></td>
+                </tr>
+                <tr>
+                  <td>YSA [4]</td>
+                  <td>101</td>
+                  <td>0,4361 ± 0,0208</td>
+                  <td>0,3267 ± 0,0305</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>0,7954 / —</td>
+                </tr>
+                <tr>
+                  <td>YSA [8]</td>
+                  <td>201</td>
+                  <td>0,4280 ± 0,0252</td>
+                  <td>0,3175 ± 0,0433</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>0,8000 / —</td>
+                </tr>
+                <tr class="highlight">
+                  <td>YSA [16] (En İyi)</td>
+                  <td>401</td>
+                  <td>0,4483 ± 0,0168</td>
+                  <td>0,3438 ± 0,0235</td>
+                  <td>0,4195</td>
+                  <td>0,2989</td>
+                  <td>0,8059 / 0,7868</td>
+                </tr>
+                <tr>
+                  <td>YSA [32]</td>
+                  <td>801</td>
+                  <td>0,4463 ± 0,0245</td>
+                  <td>0,3410 ± 0,0377</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>0,8023 / —</td>
+                </tr>
+                <tr>
+                  <td>YSA [32-16 + DO]</td>
+                  <td>1.345</td>
+                  <td>0,4316 ± 0,0180</td>
+                  <td>0,3298 ± 0,0300</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>0,8020 / —</td>
+                </tr>
+                <tr>
+                  <td>YSA [64-32 + DO]</td>
+                  <td>3.713</td>
+                  <td>0,4320 ± 0,0234</td>
+                  <td>0,3292 ± 0,0353</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>0,8002 / —</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Ana Bulgu Vurgu Kutusu -->
+        <div class="key-finding">
+          <strong>Ana bulgu:</strong> 2.109 modüllü dengesiz NASA KC1 verisinde 401 parametreli kompakt <strong>YSA [16]</strong>, 5-katlı çapraz doğrulamada hem daha derin ağları hem de Lojistik Regresyonu geride bırakarak en yüksek F1 (0,4483), MCC (0,3438) ve ROC-AUC (0,8059) skorlarına en düşük standart sapma ile ulaşmıştır.
+        </div>
+      </div>
+
+      <!-- ==================== SÜTUN 3: TARTIŞMA, SONUÇ, KAYNAKLAR, İLETİŞİM ==================== -->
+      <div class="col">
+        <section class="section">
+          <div class="section-header"><span class="badge">5</span> Tartışma</div>
+          <div class="section-body">
+            <p>
+              <strong>Neden F1 ve MCC?</strong> Temiz sınıf %84,54 olduğu için yalnız doğruluk (Accuracy) azınlık hataları gizler. Sınıf ağırlıklandırması sayesinde <code>YSA [16]</code> doğruluğu %71,80 düzeyinde tutarken hatalı modüllerin CV'de %74,5'ini, testte %66,2'sini yakalamıştır [5].
+            </p>
+            <p>
+              <strong>YSA vs. Lojistik Regresyon:</strong> <code>YSA [16]</code> 5-katlı CV'de daha yüksek ortalama ve daha düşük varyans sunarken, tek %20 test bölmesinde (yalnız 65 hatalı örnek) Lojistik Regresyonun hafifçe öne geçmesi, kod boyutu/karmaşıklık metriklerinin hata riskiyle güçlü doğrusal ilişki taşıdığını ve tek bölmenin örnekleme varyansına duyarlı olduğunu gösterir.
+            </p>
+            <p>
+              <strong>Hata Analizi ve Kısıtlar:</strong> Testte <code>FP = 97</code> ve <code>FN = 22</code> oluşmuştur. Yazılım yönetiminde ekstra inceleme maliyeti (FP), üretime kaçan hata maliyetinden (FN) düşüktür. Kısıt olarak yalnızca statik metrikler kullanılmış, geliştirici/git geçmişi ve eşik optimizasyonu ileri çalışmaya bırakılmıştır.
+            </p>
+          </div>
+        </section>
+
+        <section class="section green">
+          <div class="section-header"><span class="badge">6</span> Sonuç</div>
+          <div class="section-body">
+            <ul>
+              <li>Sıfırdan PyTorch ile kurulan <strong>YSA [16]</strong>, 5-katlı CV'de <strong>0,4483 F1</strong>, <strong>0,3438 MCC</strong> ve <strong>0,8059 ROC-AUC</strong> ile en iyi model oldu.</li>
+              <li>Küçük ve dengesiz tablosal kod verisinde kompakt tek gizli katmanlı mimari, aşırı parametreli derin ağlardan daha kararlı genelleme sağladı.</li>
+              <li>Ağırlıklı kayıp (<code>pos_weight</code>) ve sızıntısız ön işleme ile hatalı modüllerin üçte ikisi erken aşamada tespit edildi.</li>
+              <li>Eğitilen model, canlı CSV ve tekli modül testi yapabilen <strong>Streamlit</strong> arayüzüyle kullanıma hazır hale getirildi.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="section grow">
+          <div class="section-header"><span class="badge">7</span> Kaynaklar</div>
+          <div class="section-body refs">
+            <p>[1] J. Sayyad Shirabad &amp; T. J. Menzies, "The PROMISE Repository of Software Engineering Databases," Univ. of Ottawa, OpenML <em>kc1</em> (v1), 2005.</p>
+            <p>[2] T. Menzies, J. Greenwald, &amp; A. Frank, "Data Mining Static Code Attributes to Learn Defect Predictors," <em>IEEE Trans. Software Eng.</em>, vol. 33, no. 1, pp. 2–13, 2007.</p>
+            <p>[3] A. Paszke et al., "PyTorch: An Imperative Style, High-Performance Deep Learning Library," <em>NeurIPS</em>, vol. 32, 2019.</p>
+            <p>[4] D. E. Rumelhart, G. E. Hinton, &amp; R. J. Williams, "Learning representations by back-propagating errors," <em>Nature</em>, vol. 323, pp. 533–536, 1986.</p>
+            <p>[5] D. Chicco &amp; G. Jurman, "The advantages of the Matthews correlation coefficient (MCC) over F1 score and accuracy in binary classification," <em>BMC Genomics</em>, vol. 21, no. 6, 2020.</p>
+            <p>[6] T. J. McCabe, "A Complexity Measure," <em>IEEE Trans. SE</em>, 1976; M. H. Halstead, <em>Elements of Software Science</em>, Elsevier, 1977.</p>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-header"><span class="badge">8</span> İletişim</div>
+          <div class="section-body">
+            <div class="contact-grid">
+              <div>
+                <p style="margin-bottom: 1.5mm;"><strong>E-posta:</strong><br>223405052@ogrenci.ibu.edu.tr</p>
+                <p style="margin-bottom: 1.5mm; font-size: 9pt;"><strong>Canlı Demo:</strong><br>fiyonka-waitlist-123.web.app</p>
+                <p style="margin-bottom: 0; font-size: 9pt;">
+                  Eğitilen PyTorch YSA modelini canlı test etmek (CSV &amp; tekli analiz) için QR kodu okutun.
+                </p>
+              </div>
+              <div class="qr-box">
+                <img src="qr_canli_demo.png" alt="Canlı Web Uygulaması QR Kodu" />
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    </main>
+
+    <!-- =======================================================================
+         ALT BİLGİ ÇUBUĞU (FOOTER)
+         ======================================================================= -->
+    <footer class="footer">
+      <span>Yapay Sinir Ağları Dersi — Yazılım Hata Tahmini (NASA KC1) Proje Posteri</span>
+      <span>2026–2027 Güz Dönemi &nbsp;|&nbsp; Proje Sergisi</span>
+    </footer>
+  </div>
+
+</body>
+</html>
