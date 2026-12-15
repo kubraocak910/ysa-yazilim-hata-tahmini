@@ -4,7 +4,7 @@ Bolu Abant İzzet Baysal Üniversitesi — Bilgisayar Mühendisliği Bölümü *
 
 - **Öğrenciler:** Hatice Kübra OCAK, İmge Su ÇAKMAK
 - **Ders Sorumlusu:** Ümit Şentürk
-- **Canlı Web Uygulaması (Firebase Hosting):** https://fiyonka-waitlist-123.web.app
+- **Canlı Web Uygulaması (Firebase Hosting):** https://yapay-sinir-aglari-projesi.web.app
 
 ---
 

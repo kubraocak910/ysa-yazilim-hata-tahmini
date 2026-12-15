@@ -393,17 +393,31 @@
       text-indent: -5.5mm;
     }
 
-    /* İletişim + QR Kodu */
+    /* İletişim + İki QR Kod */
     .contact-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5mm;
+    }
+
+    .qr-pair {
       display: grid;
-      grid-template-columns: 1fr 27mm;
-      gap: 3.5mm;
+      grid-template-columns: 1fr 1fr;
+      gap: 4mm;
+      margin-top: 1mm;
+    }
+
+    .qr-card {
+      display: flex;
+      flex-direction: column;
       align-items: center;
+      text-align: center;
+      gap: 1.2mm;
     }
 
     .qr-box {
-      width: 28mm;
-      height: 28mm;
+      width: 24mm;
+      height: 24mm;
       border: 0.45mm solid var(--navy);
       border-radius: 1.5mm;
       display: flex;
@@ -418,6 +432,20 @@
       height: 100%;
       object-fit: contain;
       display: block;
+    }
+
+    .qr-label {
+      font-size: 8.2pt;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+
+    .qr-sub {
+      font-size: 7.4pt;
+      color: #4b5563;
+      line-height: 1.2;
+      word-break: break-all;
     }
 
     /* Alt Bilgi Çubuğu (Footer) */
@@ -584,7 +612,7 @@
               <li><span class="lead-label">Veri Seti:</span> NASA KC1 (OpenML v1); 2.109 C++ modülü, 21 sayısal metrik, 1.783 temiz (%84,54) ve 326 hatalı (%15,46) örnek, eksik değer yok.</li>
               <li><span class="lead-label">Veri Sızıntısı Önleme:</span> <code>SimpleImputer(median)</code> ve <code>StandardScaler</code> yalnızca eğitim alt kümesine <code>fit</code>, doğrulama ve test setlerine <code>transform</code> edildi.</li>
               <li><span class="lead-label">Dengesizlik Yönetimi:</span> <code>BCEWithLogitsLoss(pos_weight=5,455)</code> ile azınlık sınıfı kaybı dengelendi.</li>
-              <li><span class="lead-label">Eğitim &amp; Model:</span> PyTorch <code>nn.Module</code> [3], Kaiming/Xavier başlatma, <code>AdamW</code> (lr=1e-3, wd=1e-4), <code>ReduceLROnPlateau</code>, batch=64, 20 epoch sabırlı Early Stopping.</li>
+              <li><span class="lead-label">Eğitim &amp; Model:</span> PyTorch <code>nn.Module</code> [3], Kaiming/Xavier başlatma, <code>AdamW</code> (lr=1e-3, wd=1e-4), <code>ReduceLROnPlateau</code>, batch=64, maks. 120 epoch ve 20 epoch sabırlı Early Stopping.</li>
               <li><span class="lead-label">Deney 1 (5-Katlı Tabakalı CV):</span> 6 YSA mimarisi (<code>[4]</code>, <code>[8]</code>, <code>[16]</code>, <code>[32]</code>, <code>[32-16+DO]</code>, <code>[64-32+DO]</code>) ile Lojistik Regresyon (<code>balanced</code>) aynı bölmelerde kıyaslandı.</li>
               <li><span class="lead-label">Deney 2 (Final Test):</span> Kazanan <code>YSA [16]</code>, %80 eğitim (1.433 eğitim + 254 doğrulama) / %20 test (422 modül: 65 hatalı) ayrımında sınandı.</li>
             </ul>
@@ -721,6 +749,9 @@
                 </tr>
               </tbody>
             </table>
+            <div style="font-size: 8.6pt; color: #374151; margin-top: 1.2mm; text-align: left;">
+              <strong>Ek Metrikler (YSA [16]):</strong> 5-Katlı CV Doğruluk: <strong>%71,60 ± 1,87</strong> (Recall: %74,54) &nbsp;|&nbsp; Final Test Doğruluk: <strong>%71,80</strong> (Recall: %66,15; Precision: %30,71).
+            </div>
           </div>
         </section>
 
@@ -775,15 +806,24 @@
           <div class="section-header"><span class="badge">8</span> İletişim</div>
           <div class="section-body">
             <div class="contact-grid">
-              <div>
-                <p style="margin-bottom: 1.5mm;"><strong>E-posta:</strong><br>223405052@ogrenci.ibu.edu.tr</p>
-                <p style="margin-bottom: 1.5mm; font-size: 9pt;"><strong>Canlı Demo:</strong><br>fiyonka-waitlist-123.web.app</p>
-                <p style="margin-bottom: 0; font-size: 9pt;">
-                  Eğitilen PyTorch YSA modelini canlı test etmek (CSV &amp; tekli analiz) için QR kodu okutun.
-                </p>
-              </div>
-              <div class="qr-box">
-                <img src="qr_canli_demo.png" alt="Canlı Web Uygulaması QR Kodu" />
+              <p style="margin-bottom: 0; font-size: 9.2pt;">
+                <strong>E-posta:</strong> 223405052@ogrenci.ibu.edu.tr
+              </p>
+              <div class="qr-pair">
+                <div class="qr-card">
+                  <div class="qr-box">
+                    <img src="qr_canli_demo.png" alt="Canlı Web Uygulaması QR Kodu" />
+                  </div>
+                  <div class="qr-label">Canlı Web Demo</div>
+                  <div class="qr-sub">yapay-sinir-aglari-projesi.web.app</div>
+                </div>
+                <div class="qr-card">
+                  <div class="qr-box">
+                    <img src="qr_github.png" alt="GitHub Proje Kodu QR Kodu" />
+                  </div>
+                  <div class="qr-label">GitHub Proje Kodu</div>
+                  <div class="qr-sub">github.com/kubraocak910/<br>ysa-yazilim-hata-tahmini</div>
+                </div>
               </div>
             </div>
           </div>

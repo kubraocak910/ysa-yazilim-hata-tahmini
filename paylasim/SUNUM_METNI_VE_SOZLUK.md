@@ -37,7 +37,7 @@ Bu rehber, posterdeki **her bölümü akıcı şekilde sunabilmen**, posterdeki 
 > Sonuç olarak, 2.109 modüllü tablosal kod verisinde **401 parametreli kompakt YSA [16]** hem daha derin ağlardan hem de doğrusal modelden daha kararlı genelleme sağladı."
 
 ### 🔹 8. Canlı Demo Kapanışı (15 sn)
-> "Ayrıca modelimizi sadece kağıtta bırakmadık; sağ alttaki QR kodu okutarak telefonunuzdan veya buradaki ekrandan **fiyonka-waitlist-123.web.app** adresine girip hem toplu CSV yükleyerek hem tekli modül metrikleriyle oynayarak PyTorch modelimizi canlı test edebilirsiniz. Dinlediğiniz için teşekkür ederiz, sorularınızı alabiliriz."
+> "Ayrıca modelimizi sadece kağıtta bırakmadık; sağ alttaki QR kodu okutarak telefonunuzdan veya buradaki ekrandan **yapay-sinir-aglari-projesi.web.app** adresine girip hem toplu CSV yükleyerek hem tekli modül metrikleriyle oynayarak PyTorch modelimizi canlı test edebilirsiniz. Dinlediğiniz için teşekkür ederiz, sorularınızı alabiliriz."
 
 ---
 

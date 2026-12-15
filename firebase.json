@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "yapay-sinir-aglari-projesi",
     "public": "web_demo",
     "ignore": [
       "firebase.json",

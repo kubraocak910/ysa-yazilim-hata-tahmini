@@ -3,691 +3,623 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yazılım Hata Riski Tahmin Sistemi — NASA KC1 (YSA)</title>
+  <title>Yazılım Hata Riski Tahmini — NASA KC1 (YSA)</title>
   <style>
     :root {
-      --navy: #213770;
-      --navy-dark: #15254d;
-      --green: #1f7a4c;
-      --green-bg: #eef7f2;
-      --red: #c0392b;
-      --red-bg: #fdecea;
-      --orange: #d97706;
-      --orange-bg: #fef3c7;
-      --bg: #f4f6fb;
-      --card: #ffffff;
-      --border: #dce3f0;
-      --text: #1e293b;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
       --muted: #64748b;
+      --navy: #1e3a8a;
+      --navy-hover: #172554;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 20px rgba(15, 23, 42, 0.04);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
 
-    header {
-      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
-      color: #fff;
-      padding: 18px 16px;
-      box-shadow: 0 4px 16px rgba(21, 37, 77, 0.18);
+    /* Üst Gezinme Çubuğu */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
-    .header-inner {
-      max-width: 980px;
+    .topbar-inner {
+      max-width: 1100px;
       margin: 0 auto;
+      padding: 12px 20px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
     }
 
-    .header-logo {
-      width: 62px;
-      height: 62px;
-      background: #fff;
-      border-radius: 50%;
-      padding: 4px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 44px;
+      height: 44px;
       object-fit: contain;
-      flex-shrink: 0;
     }
 
-    .header-text h1 {
-      font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+    .brand h1 {
+      font-size: 1.05rem;
       font-weight: 800;
-      margin-bottom: 3px;
+      color: var(--navy);
+      letter-spacing: -0.2px;
+      line-height: 1.25;
     }
 
-    .header-text p {
-      font-size: 0.88rem;
-      opacity: 0.92;
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--muted);
     }
 
+    .meta-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--navy);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Ana Kapsayıcı */
     .container {
-      max-width: 980px;
-      margin: 20px auto 48px;
-      padding: 0 14px;
+      max-width: 1100px;
+      margin: 24px auto 48px;
+      padding: 0 20px;
     }
 
-    /* Hoş Geldiniz Kısa Açıklama Kutusu */
-    .intro-banner {
-      background: #ffffff;
-      border-left: 5px solid var(--green);
-      border-radius: 10px;
-      padding: 14px 18px;
-      margin-bottom: 18px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-      font-size: 0.94rem;
-    }
-
-    .intro-banner strong { color: var(--navy); }
-
-    /* Sekmeler */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    @media (max-width: 680px) {
-      .tabs { grid-template-columns: 1fr; }
+    /* Segmented Tabs */
+    .nav-tabs {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
     }
 
     .tab-btn {
-      padding: 13px 14px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: #fff;
-      color: var(--navy);
+      border: none;
+      background: transparent;
+      color: #475569;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.88rem;
+      padding: 9px 16px;
+      border-radius: 9px;
       cursor: pointer;
       transition: all 0.15s ease;
-      text-align: center;
     }
 
-    .tab-btn span {
-      display: block;
-      font-size: 0.76rem;
-      font-weight: 500;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .tab-btn:hover { color: var(--text); }
 
     .tab-btn.active {
-      background: var(--navy);
-      color: #fff;
-      border-color: var(--navy);
-      box-shadow: 0 4px 12px rgba(33, 55, 112, 0.25);
+      background: var(--surface);
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
     }
-
-    .tab-btn.active span { color: #dbeafe; }
 
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
+    /* İki Sütunlu Temiz Yerleşim */
+    .split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .split { grid-template-columns: 1fr; }
+    }
+
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--radius);
       padding: 20px;
+      box-shadow: var(--shadow);
       margin-bottom: 18px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
 
-    .card h2 {
-      font-size: 1.15rem;
-      color: var(--navy);
-      margin-bottom: 6px;
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
     }
 
-    .card .sub {
-      font-size: 0.9rem;
+    .card-sub {
+      font-size: 0.84rem;
       color: var(--muted);
       margin-bottom: 14px;
     }
 
-    /* Butonlar */
-    .btn-row {
+    /* Butonlar & Örnek Hapları */
+    .pill-row {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      margin-bottom: 12px;
       align-items: center;
-      margin: 10px 0 14px;
     }
 
-    .btn {
-      padding: 9px 15px;
-      border-radius: 8px;
-      border: none;
-      font-weight: 700;
-      font-size: 0.88rem;
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
       cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover { border-color: #94a3b8; background: #fff; }
+    .pill.green { color: var(--green); border-color: #a7f3d0; background: var(--green-soft); }
+    .pill.amber { color: var(--amber); border-color: #fde68a; background: var(--amber-soft); }
+    .pill.red   { color: var(--red);   border-color: #fecaca; background: var(--red-soft); }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 12px;
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover { background: var(--navy-hover); }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--navy);
+      border: 1px solid #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      text-decoration: none;
     }
 
-    .btn-primary { background: var(--navy); color: #fff; }
-    .btn-primary:hover { background: var(--navy-dark); }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-green:hover { background: #17613c; }
-    .btn-soft { background: #eef2ff; color: var(--navy); border: 1px solid #c7d2fe; }
-    .btn-soft:hover { background: #e0e7ff; }
-    .btn-soft-green { background: var(--green-bg); color: var(--green); border: 1px solid #bbf7d0; }
-    .btn-soft-orange { background: var(--orange-bg); color: #92400e; border: 1px solid #fde68a; }
-    .btn-soft-red { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
+    .btn-secondary:hover { background: #f1f5f9; }
 
     /* Kod Editörü */
-    textarea.code-input {
+    textarea.code-box {
       width: 100%;
-      min-height: 200px;
+      min-height: 240px;
+      font-family: "JetBrains Mono", Consolas, "Courier New", monospace;
+      font-size: 0.84rem;
+      line-height: 1.5;
       padding: 14px;
       border-radius: 10px;
-      border: 1.5px solid #cbd5e1;
-      font-family: Consolas, "Courier New", monospace;
-      font-size: 0.88rem;
+      border: 1px solid #1e293b;
       background: #0f172a;
       color: #e2e8f0;
       resize: vertical;
-      line-height: 1.5;
-    }
-
-    textarea.code-input:focus {
       outline: none;
-      border-color: var(--navy);
     }
 
-    /* Büyük Risk Sonuç Kartı */
-    .risk-hero {
-      margin-top: 16px;
-      border-radius: 12px;
-      padding: 18px;
-      border: 2px solid var(--border);
-      background: #f8fafc;
-    }
+    textarea.code-box:focus { box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.2); }
 
-    .risk-hero.high { border-color: var(--red); background: #fff7f7; }
-    .risk-hero.med  { border-color: var(--orange); background: #fffbeb; }
-    .risk-hero.low  { border-color: var(--green); background: #f2fbf6; }
-
-    .risk-top {
+    /* Sonuç Kartı */
+    .risk-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 10px;
+      align-items: baseline;
+      margin-bottom: 8px;
     }
 
     .risk-pct {
-      font-size: 2.1rem;
+      font-size: 2.3rem;
       font-weight: 900;
+      letter-spacing: -1px;
       line-height: 1;
     }
 
-    .risk-title {
-      font-size: 1.15rem;
-      font-weight: 800;
+    .risk-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
     }
 
-    .progress-wrap {
+    .bar-track {
       width: 100%;
-      height: 16px;
+      height: 10px;
       background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
-      margin: 10px 0 14px;
+      margin: 12px 0 16px;
     }
 
-    .progress-bar {
+    .bar-fill {
       height: 100%;
       border-radius: 999px;
       transition: width 0.3s ease;
     }
 
-    .reason-grid {
+    .stat-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin: 12px 0;
+      margin-bottom: 14px;
     }
 
-    .mini-stat {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-    }
-
-    .mini-stat .lbl { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
-    .mini-stat .val { font-size: 1.15rem; font-weight: 800; color: var(--navy); }
-
-    .advice-box {
-      background: #fff;
-      border-radius: 8px;
-      padding: 12px 14px;
-      border-left: 4px solid var(--navy);
-      font-size: 0.92rem;
-      margin-top: 10px;
-    }
-
-    /* Slider (Mod 2) */
-    .slider-card {
-      background: #f8fafc;
+    .stat-box {
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
+      padding: 10px;
+      text-align: center;
     }
 
-    .slider-head {
+    .stat-box .k { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .stat-box .v { font-size: 1.02rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+    .advice-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      line-height: 1.48;
+      border-left: 4px solid;
+    }
+
+    /* Sürgüler */
+    .slider-group { margin-bottom: 16px; }
+    .slider-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
-    }
-
-    .slider-head label { font-weight: 700; color: var(--navy); font-size: 0.95rem; }
-    .slider-val {
-      background: var(--navy);
-      color: #fff;
-      padding: 2px 10px;
-      border-radius: 999px;
+      font-size: 0.86rem;
       font-weight: 700;
-      font-size: 0.85rem;
+      margin-bottom: 6px;
     }
-
-    .slider-help { font-size: 0.82rem; color: var(--muted); margin-bottom: 8px; }
-
+    .slider-top span:last-child { color: var(--navy); }
     input[type="range"] {
       width: 100%;
       accent-color: var(--navy);
       cursor: pointer;
     }
 
+    /* Detay Açılır Alanı */
     details {
       margin-top: 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
     }
-
     details summary {
       cursor: pointer;
+      font-size: 0.83rem;
       font-weight: 700;
       color: var(--navy);
-      font-size: 0.9rem;
+      user-select: none;
     }
 
-    .adv-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .adv-field label { display: block; font-size: 0.78rem; font-weight: 700; color: #334155; }
-    .adv-field small { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; }
-    .adv-field input {
-      width: 100%;
-      padding: 6px 8px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 0.88rem;
-    }
-
-    /* Tablolar ve Grafikler */
-    .table-wrap { overflow-x: auto; margin-top: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    /* Tablo & Grafikler */
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
     th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-    th { background: #f1f5f9; color: var(--navy); font-weight: 700; }
-    tr.highlight td { background: #eef4ff; font-weight: 700; }
+    th { background: var(--bg); color: var(--muted); font-weight: 700; font-size: 0.76rem; text-transform: uppercase; }
+    tr.hl td { background: #eff6ff; font-weight: 700; color: var(--navy); }
 
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
+    .upload-area {
+      border: 1.5px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      background: var(--bg);
+      margin-bottom: 12px;
     }
-    .badge-high { background: var(--red-bg); color: var(--red); }
-    .badge-med  { background: var(--orange-bg); color: #b45309; }
-    .badge-low  { background: var(--green-bg); color: var(--green); }
 
     .plots-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 14px;
       margin-top: 12px;
     }
 
-    .plot-card {
+    .plot-item {
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
       background: #fff;
       text-align: center;
     }
-
-    .plot-card img { width: 100%; height: auto; border-radius: 6px; }
-    .plot-card p { font-size: 0.82rem; color: var(--muted); margin-top: 6px; font-weight: 600; }
-
-    .upload-box {
-      border: 2px dashed #94a3b8;
-      border-radius: 10px;
-      padding: 16px;
-      text-align: center;
-      background: #f8fafc;
-      margin: 10px 0 14px;
-    }
+    .plot-item img { width: 100%; height: auto; border-radius: 6px; }
+    .plot-item span { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 6px; font-weight: 600; }
 
     footer {
       text-align: center;
       color: var(--muted);
-      font-size: 0.83rem;
-      padding: 16px;
+      font-size: 0.78rem;
+      padding: 20px;
       border-top: 1px solid var(--border);
+      background: var(--surface);
     }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="header-inner">
-    <img src="baibu_logo.png" alt="BAİBÜ Logosu" class="header-logo" />
-    <div class="header-text">
-      <h1>Yazılım Hata Riski Tahmin Sistemi</h1>
-      <p>Sıfırdan PyTorch ile Eğitilmiş Yapay Sinir Ağı (NASA KC1 • 401 Parametreli YSA [16])</p>
-      <p style="font-size: 0.8rem; opacity: 0.86; margin-top: 2px;">
-        Hatice Kübra OCAK &amp; İmge Su ÇAKMAK &nbsp;|&nbsp; Bolu Abant İzzet Baysal Üniversitesi &nbsp;|&nbsp; Ders Sorumlusu: Ümit Şentürk
-      </p>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <img src="baibu_logo.png" alt="BAİBÜ" />
+      <div>
+        <h1>Yazılım Hata Riski Tahmini</h1>
+        <p>Hatice Kübra OCAK &amp; İmge Su ÇAKMAK • Ders Sorumlusu: Ümit Şentürk</p>
+      </div>
     </div>
+    <div class="meta-pill">PyTorch YSA [16] • 401 Parametre • NASA KC1</div>
   </div>
 </header>
 
 <main class="container">
-
-  <div class="intro-banner">
-    <strong>Bu site ne yapar?</strong> Bir kod parçasının uzunluğuna, karmaşıklığına ve yapısına bakarak
-    <em>"Bu kodda sonradan hata (bug) çıkma ihtimali yüzde kaç?"</em> sorusunu gerçek NASA verisiyle eğitilmiş
-    Yapay Sinir Ağımızla anında tahmin eder. <strong>Aşağıdan istediğin modu seçip 1 tıkla deneyebilirsin.</strong>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('tabCode', this)">💻 Kod Analizi</button>
+    <button class="tab-btn" onclick="switchTab('tabSlider', this)">🎛️ Hızlı Test</button>
+    <button class="tab-btn" onclick="switchTab('tabBatch', this)">📊 CSV &amp; Sonuçlar</button>
   </div>
 
-  <!-- 3 SADE SEKME -->
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('tabCode', this)">
-      💻 1. Kod Yapıştır &amp; Test Et
-      <span>Gerçek kodu yapıştır, sistem otomatik ölçsün</span>
-    </button>
-    <button class="tab-btn" onclick="switchTab('tabSimple', this)">
-      🎛️ 2. Basit Sürgülerle Dene
-      <span>Kod bilmeden 4 sürgüyle veya NASA örneğiyle</span>
-    </button>
-    <button class="tab-btn" onclick="switchTab('tabBatch', this)">
-      📊 3. Toplu CSV &amp; Poster Grafikleri
-      <span>Dosya yükle, F1/MCC ve deney sonuçlarını gör</span>
-    </button>
-  </div>
-
-  <!-- ========================================================================
-       SEKME 1: KOD YAPIŞTIR -> OTOMATİK 21 METRİK ÇIKAR -> PYTORCH YSA TAHMİNİ
-       ======================================================================== -->
+  <!-- ==================== SEKME 1: KOD ANALİZİ ==================== -->
   <section id="tabCode" class="tab-panel active">
-    <div class="card">
-      <h2>💻 Kodunu Yapıştır, Hata Riskini Anında Öğren</h2>
-      <p class="sub">
-        Aşağıya herhangi bir <strong>C++, Python, Java veya JavaScript</strong> fonksiyonu yapıştır — ya da üstteki hazır örneklerden birine tıkla.
-        Sistem kodunun 21 istatistiğini otomatik ölçüp sıfırdan eğittiğimiz <strong>YSA [16]</strong> modeline gönderir.
-      </p>
+    <div class="split">
+      <div class="card">
+        <div class="card-title">Kaynak Kodu Yapıştır</div>
+        <div class="card-sub">Herhangi bir C++, Python, Java veya JS fonksiyonu girin; sistem 21 metriği otomatik ölçsün.</div>
 
-      <div class="btn-row">
-        <button class="btn btn-soft-green" onclick="loadExampleCode('clean')">🟢 Basit &amp; Temiz Kod Örneği</button>
-        <button class="btn btn-soft-orange" onclick="loadExampleCode('medium')">🟠 Orta Karmaşıklıkta Kod</button>
-        <button class="btn btn-soft-red" onclick="loadExampleCode('risky')">🔴 Uzun &amp; Karmaşık Kod Örneği</button>
+        <div class="pill-row">
+          <span style="font-size:0.78rem; color:var(--muted); font-weight:600;">Hazır örnekler:</span>
+          <button class="pill green" onclick="loadExample('clean')">Temiz Kod</button>
+          <button class="pill amber" onclick="loadExample('medium')">Orta Kod</button>
+          <button class="pill red" onclick="loadExample('risky')">Karmaşık Kod</button>
+        </div>
+
+        <textarea id="codeInput" class="code-box" placeholder="Kodunuzu buraya yapıştırın..."></textarea>
+        <button class="btn-primary" onclick="analyzeCode()">Hata Riskini Hesapla</button>
       </div>
 
-      <textarea id="codeInput" class="code-input" placeholder="Buraya bir fonksiyon veya kod parçası yapıştırın..."></textarea>
-
-      <div class="btn-row" style="margin-top: 12px;">
-        <button class="btn btn-primary" onclick="analyzePastedCode()" style="width:100%; justify-content:center; padding:12px; font-size:1rem;">
-          🔍 Kodu Analiz Et ve Hata Riskini Hesapla
-        </button>
+      <div class="card" id="codeResultCard">
+        <div class="card-title">Tahmin Sonucu</div>
+        <div class="card-sub">Sıfırdan eğitilen PyTorch YSA [16] anlık çıktısı</div>
+        <div id="codeResultBody"></div>
       </div>
-
-      <div id="codeResult"></div>
     </div>
   </section>
 
-  <!-- ========================================================================
-       SEKME 2: BASİT 4 SÜRGÜ + RASTGELE GERÇEK NASA MODÜLÜ
-       ======================================================================== -->
-  <section id="tabSimple" class="tab-panel">
-    <div class="card">
-      <h2>🎛️ Kod Yazmadan 4 Basit Ayarla Riski Gör</h2>
-      <p class="sub">
-        Sürgüleri sağa sola kaydırdıkça yapay sinir ağımız anlık olarak hata riskini yeniden hesaplar.
-        İstersen <strong>Gerçek NASA Dosyası Getir</strong> butonuyla modelin eğitimde hiç görmediği gerçek bir NASA modülünü de test edebilirsin.
-      </p>
+  <!-- ==================== SEKME 2: HIZLI TEST (SÜRGÜLER) ==================== -->
+  <section id="tabSlider" class="tab-panel">
+    <div class="split">
+      <div class="card">
+        <div class="card-title">Kod Metriklerini Ayarla</div>
+        <div class="card-sub">Sürgüleri kaydırın veya test setinden gerçek bir NASA modülü çekin.</div>
 
-      <div class="btn-row">
-        <button class="btn btn-green" onclick="loadRandomNasaModule()">🎲 Gerçek NASA Modülü Getir (Test Setinden)</button>
-        <label style="display:flex; align-items:center; gap:6px; font-size:0.88rem; cursor:pointer;">
-          <input type="checkbox" id="showTrueToggle" onchange="renderSliderResult()" />
-          NASA'da Gerçekten Hatalı mıydı? (Doğrulama)
-        </label>
-      </div>
-
-      <div class="slider-card">
-        <div class="slider-head">
-          <label for="s_loc">1. Kod Uzunluğu (Toplam Satır Sayısı)</label>
-          <span class="slider-val" id="v_loc">15 satır</span>
+        <div class="pill-row" style="margin-bottom: 18px;">
+          <button class="btn-secondary" onclick="loadRandomNasa()">🎲 Rastgele Gerçek NASA Modülü</button>
+          <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; color:var(--muted); cursor:pointer;">
+            <input type="checkbox" id="showTrueChk" onchange="renderSliderResult()" />
+            Gerçek etiketi göster
+          </label>
         </div>
-        <div class="slider-help">Bir fonksiyon ne kadar uzunsa, içinde gözden kaçan hata olma ihtimali artar.</div>
-        <input type="range" id="s_loc" min="1" max="200" value="15" oninput="onSimpleSliderChange()" />
-      </div>
 
-      <div class="slider-card">
-        <div class="slider-head">
-          <label for="s_vg">2. Kod Karmaşıklığı (Kaç Farklı if / for Karar Yolu Var?)</label>
-          <span class="slider-val" id="v_vg">3 yol</span>
+        <div class="slider-group">
+          <div class="slider-top"><span>Kod Uzunluğu (loc)</span><span id="lbl_loc">15 satır</span></div>
+          <input type="range" id="s_loc" min="1" max="200" value="15" oninput="onSliderInput()" />
         </div>
-        <div class="slider-help">İç içe <code>if / else / for / while</code> sayısı arttıkça kodun takibi zorlaşır.</div>
-        <input type="range" id="s_vg" min="1" max="35" value="3" oninput="onSimpleSliderChange()" />
-      </div>
 
-      <div class="slider-card">
-        <div class="slider-head">
-          <label for="s_comment">3. Açıklama / Yorum Satırı Sayısı</label>
-          <span class="slider-val" id="v_comment">2 satır</span>
+        <div class="slider-group">
+          <div class="slider-top"><span>Döngüsel Karmaşıklık — v(g)</span><span id="lbl_vg">3 yol</span></div>
+          <input type="range" id="s_vg" min="1" max="35" value="3" oninput="onSliderInput()" />
         </div>
-        <div class="slider-help">Yazılımcının kodu açıklamak için bıraktığı yorum notları.</div>
-        <input type="range" id="s_comment" min="0" max="40" value="2" oninput="onSimpleSliderChange()" />
-      </div>
 
-      <div class="slider-card">
-        <div class="slider-head">
-          <label for="s_density">4. İşlem ve Değişken Yoğunluğu</label>
-          <span class="slider-val" id="v_density">Orta</span>
+        <div class="slider-group">
+          <div class="slider-top"><span>Yorum Satırı Sayısı</span><span id="lbl_com">2 satır</span></div>
+          <input type="range" id="s_com" min="0" max="40" value="2" oninput="onSliderInput()" />
         </div>
-        <div class="slider-help">Satır başına düşen matematiksel işlem ve değişken kalabalığı (Halstead yoğunluğu).</div>
-        <input type="range" id="s_density" min="1" max="5" value="2" oninput="onSimpleSliderChange()" />
+
+        <div class="slider-group" style="margin-bottom:0;">
+          <div class="slider-top"><span>İşlem / Değişken Yoğunluğu</span><span id="lbl_den">Orta</span></div>
+          <input type="range" id="s_den" min="1" max="3" value="2" oninput="onSliderInput()" />
+        </div>
       </div>
 
-      <div id="sliderResult"></div>
-
-      <details>
-        <summary>⚙️ Gelişmiş Görünüm: 21 Teknik NASA Metriğini Gör / Düzenle (İsteğe Bağlı)</summary>
-        <p style="font-size:0.82rem; color:var(--muted); margin-top:8px;">
-          Her metriğin altında günlük dilde ne anlama geldiği yazmaktadır. Buradan elle değişiklik yapınca da tahmin anında güncellenir.
-        </p>
-        <div class="adv-grid" id="advancedFields"></div>
-      </details>
+      <div class="card">
+        <div class="card-title">Anlık Risk Tahmini</div>
+        <div class="card-sub">Değerler değiştikçe gerçek zamanlı güncellenir</div>
+        <div id="sliderResultBody"></div>
+      </div>
     </div>
   </section>
 
-  <!-- ========================================================================
-       SEKME 3: TOPLU CSV YÜKLEME + DENEY SONUÇLARI + POSTER GRAFİKLERİ
-       ======================================================================== -->
+  <!-- ==================== SEKME 3: CSV & SONUÇLAR ==================== -->
   <section id="tabBatch" class="tab-panel">
     <div class="card">
-      <h2>📂 Toplu CSV Dosyası ile Canlı Test</h2>
-      <p class="sub">
-        Sunumda hoca dışarıdan bir <code>.csv</code> dosyası verirse buradan yükleyebilirsiniz.
-        Dosyada gerçek etiket (<code>defects</code>) varsa sistem anında doğruluk, F1 ve MCC puanlarını hesaplar.
-      </p>
+      <div class="card-title">Toplu CSV Analizi</div>
+      <div class="card-sub">21 NASA KC1 sütununu içeren `.csv` dosyasını yükleyin. Etiket (`defects`) varsa F1 ve MCC otomatik hesaplanır.</div>
 
-      <div class="upload-box">
-        <strong>CSV Dosyası Yükle</strong><br />
-        <input type="file" id="csvInput" accept=".csv" style="margin-top:8px;" />
+      <div class="upload-area">
+        <input type="file" id="csvFile" accept=".csv" />
       </div>
 
-      <div class="btn-row">
-        <button class="btn btn-green" onclick="loadBuiltInSampleCSV()">⚡ 10 Gerçek NASA Test Modülünü Tek Tıkla Dene</button>
-        <a class="btn btn-soft" href="ornek_test_verisi_etiketli.csv" download>📥 Örnek Etiketli CSV İndir</a>
-        <a class="btn btn-soft" href="ornek_test_verisi.csv" download>📥 Örnek Etiketsiz CSV İndir</a>
+      <div class="pill-row">
+        <button class="btn-secondary" onclick="runBuiltInCSV()">⚡ 10 Gerçek Test Modülünü Dene</button>
+        <a class="btn-secondary" href="ornek_test_verisi_etiketli.csv" download>📥 Örnek Etiketli CSV</a>
+        <a class="btn-secondary" href="ornek_test_verisi.csv" download>📥 Örnek Etiketsiz CSV</a>
       </div>
 
       <div id="batchOutput"></div>
     </div>
 
     <div class="card">
-      <h2>🏆 Neden 401 Parametreli YSA [16] Seçildi? (Deney Özeti)</h2>
-      <p class="sub">
-        6 farklı büyüklükteki sinir ağı ve Lojistik Regresyon aynı 5-katlı sınavda yarıştırıldı. En yüksek ve en kararlı puanı tek gizli katmanlı <strong>YSA [16]</strong> aldı.
-      </p>
+      <div class="card-title">Akademik Deney Sonuçları (NASA KC1 • n = 2.109)</div>
+      <div class="card-sub">5-Katlı Tabakalı Çapraz Doğrulama (Deney 1) ve Final %20 Test (Deney 2)</div>
       <div class="table-wrap" id="cvTableWrap"></div>
       <div class="plots-grid">
-        <div class="plot-card">
-          <img src="poster_grafikler/fig1_mimari_karsilastirma.png" alt="Mimari Karşılaştırma" />
-          <p>Şekil 1: 6 Farklı YSA Mimarisi vs Lojistik Regresyon</p>
-        </div>
-        <div class="plot-card">
-          <img src="poster_grafikler/fig2_karisiklik_matrisi.png" alt="Karışıklık Matrisi" />
-          <p>Şekil 2: Final Test Karışıklık Matrisi (65 Hatalının 43'ü Yakalandı)</p>
-        </div>
-        <div class="plot-card">
-          <img src="poster_grafikler/fig3_egitim_kayip_egrisi.png" alt="Kayıp Eğrisi" />
-          <p>Şekil 3: Eğitim ve Doğrulama Kayıp Eğrisi (En İyi: Epoch 21)</p>
-        </div>
-        <div class="plot-card">
-          <img src="poster_grafikler/fig4_roc_egrisi.png" alt="ROC Eğrisi" />
-          <p>Şekil 4: ROC-AUC Ayırt Etme Eğrisi</p>
-        </div>
+        <div class="plot-item"><img src="poster_grafikler/fig1_mimari_karsilastirma.png" alt="Mimari Karşılaştırma" /><span>Şekil 1: Mimari Karşılaştırma (5-Fold CV)</span></div>
+        <div class="plot-item"><img src="poster_grafikler/fig2_karisiklik_matrisi.png" alt="Karışıklık Matrisi" /><span>Şekil 2: Final Test Karışıklık Matrisi</span></div>
+        <div class="plot-item"><img src="poster_grafikler/fig3_egitim_kayip_egrisi.png" alt="Kayıp Eğrisi" /><span>Şekil 3: Eğitim ve Doğrulama Kayıp Eğrisi</span></div>
+        <div class="plot-item"><img src="poster_grafikler/fig4_roc_egrisi.png" alt="ROC Eğrisi" /><span>Şekil 4: Final Test ROC-AUC Eğrisi</span></div>
       </div>
     </div>
   </section>
-
 </main>
 
 <footer>
-  Bolu Abant İzzet Baysal Üniversitesi — Yapay Sinir Ağları Dersi | Hatice Kübra OCAK &amp; İmge Su ÇAKMAK | İletişim: 223405052@ogrenci.ibu.edu.tr
+  Bolu Abant İzzet Baysal Üniversitesi • Bilgisayar Mühendisliği • İletişim: 223405052@ogrenci.ibu.edu.tr
 </footer>
 
 <script>
-const METRIC_HELP = {
-  "loc": ["Kod Satırı (loc)", "Modüldeki toplam satır sayısı"],
-  "v(g)": ["Döngüsel Karmaşıklık v(g)", "Kodun içindeki karar yolu (if/for) sayısı"],
-  "ev(g)": ["Temel Karmaşıklık ev(g)", "Yapısal olarak sadeleştirilemeyen dallanma"],
-  "iv(g)": ["Tasarım Karmaşıklığı iv(g)", "Alt fonksiyon çağrılarıyla oluşan karmaşıklık"],
-  "n": ["Toplam Eleman (n)", "Kodda geçen toplam operatör + değişken sayısı"],
-  "v": ["Kod Hacmi (v)", "Kodun bilgi yoğunluğu (Halstead hacmi)"],
-  "l": ["Program Seviyesi (l)", "Kodun ne kadar yalın/öz yazıldığı"],
-  "d": ["Okunma Zorluğu (d)", "Kodun anlaşılma ve hata yapma zorluğu"],
-  "i": ["İçerik Zenginliği (i)", "Kodun anlamsal bilgi miktarı"],
-  "e": ["Yazma Eforu (e)", "Kodu anlamak/yazmak için gereken zihinsel efor"],
-  "b": ["Tahmini Hata (b)", "Klasik Halstead formülünün hata tahmini"],
-  "t": ["Tahmini Süre (t)", "Kodu anlamak için tahmini saniye"],
-  "lOCode": ["Çalışan Kod Satırı", "Yorum ve boşluk hariç saf kod satırı"],
-  "lOComment": ["Yorum Satırı", "Açıklama (// veya #) satırı sayısı"],
-  "lOBlank": ["Boş Satır", "Okunabilirlik için bırakılan boş satırlar"],
-  "locCodeAndComment": ["Kod+Yorum Satırı", "Hem kod hem yorum içeren satırlar"],
-  "uniq_Op": ["Farklı Operatör", "Kaç farklı işlem işareti (+, =, if) kullanılmış"],
-  "uniq_Opnd": ["Farklı Değişken", "Kaç farklı değişken/sabit kullanılmış"],
-  "total_Op": ["Toplam Operatör", "İşlem işaretlerinin toplam kullanım sayısı"],
-  "total_Opnd": ["Toplam Değişken", "Değişken/sabitlerin toplam kullanım sayısı"],
-  "branchCount": ["Dallanma Sayısı", "Kodun akışını bölen dallanma noktaları"]
+const LABELS_TR = {
+  "loc": "Kod Satırı (loc)", "v(g)": "Döngüsel Karmaşıklık v(g)", "ev(g)": "Temel Karmaşıklık ev(g)",
+  "iv(g)": "Tasarım Karmaşıklığı iv(g)", "n": "Halstead Uzunluğu (n)", "v": "Halstead Hacmi (v)",
+  "l": "Halstead Seviyesi (l)", "d": "Halstead Zorluğu (d)", "i": "Halstead Zeka (i)",
+  "e": "Halstead Eforu (e)", "b": "Halstead Tahmini Hata (b)", "t": "Halstead Zaman (t)",
+  "lOCode": "Çalışan Kod Satırı", "lOComment": "Yorum Satırı", "lOBlank": "Boş Satır",
+  "locCodeAndComment": "Kod+Yorum Satırı", "uniq_Op": "Benzersiz Operatör", "uniq_Opnd": "Benzersiz Operand",
+  "total_Op": "Toplam Operatör", "total_Opnd": "Toplam Operand", "branchCount": "Dallanma Sayısı"
 };
 
-const EXAMPLE_CODES = {
-  clean: `// İki sayının ortalamasını hesaplayan basit fonksiyon
+const EXAMPLES = {
+  clean: `// İki sayının ortalamasını döndüren sade fonksiyon
 double ortalamaHesapla(double a, double b) {
     return (a + b) / 2.0;
 }`,
-  medium: `// Öğrenci notuna göre harf notu belirleme
-string harfNotu(int puan, bool devamDurumu) {
-    if (!devamDurumu) {
-        return "DZ";
+  medium: `// Listedeki pozitif sayıların toplamını hesaplayan orta düzey fonksiyon
+int pozitifToplam(int* dizi, int boyut) {
+    int toplam = 0;
+    for (int i = 0; i < boyut; i++) {
+        if (dizi[i] > 0) {
+            toplam = toplam + dizi[i];
+        }
     }
-    if (puan >= 85) {
-        return "AA";
-    } else if (puan >= 70) {
-        return "BB";
-    } else if (puan >= 50) {
-        return "CC";
-    }
-    return "FF";
+    return toplam;
 }`,
-  risky: `// Karmaşık sipariş, stok, indirim ve kargo doğrulama modülü
-double siparisHesapla(vector<Item>& sepet, User& user, string kupon, bool hizliKargo) {
-    double toplam = 0.0;
-    double indirim = 0.0;
-    int riskliUrun = 0;
-    for (int i = 0; i < sepet.size(); i++) {
-        if (sepet[i].stok <= 0) {
-            if (sepet[i].onSiparis && user.seviye > 2) {
-                toplam += sepet[i].fiyat * 0.95;
+  risky: `// Çok dallı, derin iç içe kontrollü ve yüksek karmaşıklıklı sensör modülü
+int sensorKararModulu(int* veriler, int n, int mod, int esik, int* hata) {
+    int toplam = 0;
+    int gecersiz = 0;
+    int kritik = 0;
+    int sonuc = 0;
+
+    if (veriler == nullptr || n <= 0) {
+        *hata = -1;
+        return -1;
+    }
+
+    for (int i = 0; i < n; i++) {
+        int val = veriler[i];
+
+        if (val < 0 || val > 10000) {
+            gecersiz++;
+            if (gecersiz > 3) {
+                *hata = 101;
+                return -2;
+            }
+            continue;
+        }
+
+        if (mod == 1) {
+            if (val > esik * 2) {
+                kritik += 2;
+                toplam += val * 3;
+            } else if (val > esik) {
+                kritik++;
+                toplam += val * 2;
             } else {
-                continue;
+                toplam += val;
             }
-        } else if (sepet[i].kategori == "elektronik") {
-            if (sepet[i].fiyat > 5000 && !user.dogrulandi) {
-                riskliUrun++;
-                if (riskliUrun > 2) {
-                    return -1.0;
-                }
-            }
-            for (int j = 0; j < sepet[i].adet; j++) {
-                if (j >= 3) {
-                    toplam += sepet[i].fiyat * 0.88;
-                } else {
-                    toplam += sepet[i].fiyat;
+        } else if (mod == 2) {
+            for (int j = 0; j < 4; j++) {
+                if ((val >> j) & 1) {
+                    toplam += (j + 1) * val;
+                } else if (val < esik / 2) {
+                    kritik++;
                 }
             }
         } else {
-            while (sepet[i].adet > 0) {
-                toplam += sepet[i].fiyat;
-                sepet[i].adet--;
-                if (toplam > 20000 && user.limit < toplam) {
+            switch (val % 4) {
+                case 0:
+                    toplam += val;
                     break;
-                }
+                case 1:
+                    toplam -= val / 2;
+                    break;
+                case 2:
+                    if (val > esik) {
+                        kritik++;
+                    }
+                    break;
+                default:
+                    gecersiz++;
+                    break;
             }
         }
+
+        if (kritik > 10) {
+            *hata = 202;
+            break;
+        }
     }
-    if (kupon == "VIP20" && toplam > 1000) {
-        indirim = toplam * 0.20;
-    } else if (kupon == "YAZ10" || user.eskiMusteri) {
-        indirim = toplam * 0.10;
-    } else if (hizliKargo && toplam < 500) {
-        toplam += 79.90;
+
+    if (kritik > 5) {
+        *hata = 303;
+        return -3;
     }
-    if (toplam - indirim < 0) {
-        return 0.0;
+
+    int gecerliSayi = n - gecersiz;
+    if (gecerliSayi <= 0) {
+        gecerliSayi = 1;
     }
-    return toplam - indirim;
+    sonuc = toplam / gecerliSayi;
+    *hata = 0;
+    return sonuc;
 }`
 };
 
-let MODEL_DATA = null;
-let currentFeatures = {};
-let currentTrueLabel = null;
+let DATA = null;
+let sliderTrueLabel = null;
+let activeSliderMetrics = null;
 
 function switchTab(id, btn) {
   document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
@@ -696,388 +628,303 @@ function switchTab(id, btn) {
   btn.classList.add("active");
 }
 
-// PyTorch DefectMLP (21 -> 16 -> 1) birebir ileri yayılım
-function predictSingleRow(featureObj) {
-  const fNames = MODEL_DATA.feature_names;
-  let x = fNames.map((col, i) => {
-    const raw = parseFloat(featureObj[col]);
-    const val = Number.isFinite(raw) ? raw : MODEL_DATA.imputer_medians[i];
-    return (val - MODEL_DATA.scaler_mean[i]) / MODEL_DATA.scaler_scale[i];
+function predictRow(obj) {
+  let x = DATA.feature_names.map((col, i) => {
+    const v = parseFloat(obj[col]);
+    const clean = Number.isFinite(v) ? v : DATA.imputer_medians[i];
+    return (clean - DATA.scaler_mean[i]) / DATA.scaler_scale[i];
   });
-
-  for (const layer of MODEL_DATA.layers) {
-    if (layer.type === "linear") {
-      const out = new Array(layer.bias.length);
-      for (let r = 0; r < layer.weight.length; r++) {
-        let sum = layer.bias[r];
-        const wRow = layer.weight[r];
-        for (let c = 0; c < wRow.length; c++) sum += wRow[c] * x[c];
-        out[r] = sum;
-      }
-      x = out;
-    } else if (layer.type === "batchnorm1d") {
-      x = x.map((v, i) => {
-        const norm = (v - layer.running_mean[i]) / Math.sqrt(layer.running_var[i] + layer.eps);
-        return norm * layer.weight[i] + layer.bias[i];
-      });
-    } else if (layer.type === "relu") {
+  for (const l of DATA.layers) {
+    if (l.type === "linear") {
+      x = l.weight.map((row, r) => row.reduce((s, w, c) => s + w * x[c], l.bias[r]));
+    } else if (l.type === "batchnorm1d") {
+      x = x.map((v, i) => ((v - l.running_mean[i]) / Math.sqrt(l.running_var[i] + l.eps)) * l.weight[i] + l.bias[i]);
+    } else if (l.type === "relu") {
       x = x.map(v => (v > 0 ? v : 0));
     }
   }
   return 1 / (1 + Math.exp(-x[0]));
 }
 
-// Yapıştırılan ham koddan 21 NASA KC1 metriğini otomatik çıkaran analizör
-function extractMetricsFromCode(code) {
-  const lines = code.split(/\r?\n/);
-  const loc = Math.max(1, lines.length);
-  let lOBlank = 0, lOComment = 0, lOCode = 0, locCodeAndComment = 0;
+function getRiskStyle(prob) {
+  if (prob >= 0.65) return { label: "Yüksek Risk", color: "#dc2626", bg: "#fef2f2", icon: "🔴" };
+  if (prob >= 0.35) return { label: "Orta Risk",   color: "#d97706", bg: "#fffbeb", icon: "🟠" };
+  return                   { label: "Düşük Risk",  color: "#059669", bg: "#ecfdf5", icon: "🟢" };
+}
+
+function getAdvice(prob, m) {
+  if (prob >= 0.65) {
+    const tips = [];
+    if ((m["v(g)"] || 0) > 8) tips.push("döngüsel karmaşıklığı azaltmak için fonksiyonu küçük parçalara bölün");
+    if ((m["loc"] || 0) > 40) tips.push("uzun kod bloğunu modülerleştirin");
+    return `Üretime almadan önce detaylı kod incelemesi (Code Review) ve ek birim testleri önerilir.${tips.length ? " Öneri: " + tips.join(", ") + "." : ""}`;
+  }
+  if (prob >= 0.35) return "Sınır durumları (edge cases) ve dallanma test kapsamının (branch coverage) gözden geçirilmesi önerilir.";
+  return "Kod metrikleri sade ve sağlıklı aralıkta görünüyor; standart test süreci yeterlidir.";
+}
+
+function renderResultHTML(prob, m, trueLabel = null, showTrue = false) {
+  const pct = (prob * 100).toFixed(1);
+  const st = getRiskStyle(prob);
+  const rows = DATA.feature_names.map(c =>
+    `<tr><td>${LABELS_TR[c] || c}</td><td><code>${c}</code></td><td><strong>${Number(m[c]).toFixed(2)}</strong></td></tr>`
+  ).join("");
+
+  return `
+    <div class="risk-header">
+      <div>
+        <div style="font-size:0.76rem; color:var(--muted); font-weight:600;">HATA RİSKİ OLASILIĞI</div>
+        <div class="risk-pct" style="color:${st.color}">%${pct}</div>
+      </div>
+      <div class="risk-badge" style="background:${st.bg}; color:${st.color};">${st.icon} ${st.label}</div>
+    </div>
+
+    <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${st.color};"></div></div>
+
+    <div class="stat-row">
+      <div class="stat-box"><div class="k">Satır (loc)</div><div class="v">${Math.round(m["loc"])}</div></div>
+      <div class="stat-box"><div class="k">Karmaşıklık v(g)</div><div class="v">${Math.round(m["v(g)"])}</div></div>
+      <div class="stat-box"><div class="k">Model Kararı</div><div class="v">${prob >= 0.5 ? "Riskli (1)" : "Temiz (0)"}</div></div>
+    </div>
+
+    <div class="advice-box" style="background:${st.bg}; border-left-color:${st.color}; color:#1e293b;">
+      <strong>Öneri:</strong> ${getAdvice(prob, m)}
+    </div>
+
+    ${showTrue && trueLabel !== null ? `
+      <div class="advice-box" style="margin-top:10px; background:#eff6ff; border-left-color:#1e3a8a; color:#1e3a8a;">
+        <strong>Gerçek NASA KC1 Etiketi:</strong> ${trueLabel === 1 ? "Hatalı (1)" : "Temiz (0)"}
+      </div>` : ""}
+
+    <details>
+      <summary>Çıkarılan 21 NASA KC1 metriğini göster</summary>
+      <div class="table-wrap">
+        <table><thead><tr><th>Metrik</th><th>Alan</th><th>Değer</th></tr></thead><tbody>${rows}</tbody></table>
+      </div>
+    </details>
+  `;
+}
+
+function extract21Metrics(source) {
+  const lines = source.split(/\r?\n/);
+  let loc = lines.length, lOBlank = 0, lOComment = 0, lOCode = 0, locCodeAndComment = 0;
+  let inBlock = false;
+  const codeLines = [];
 
   for (const raw of lines) {
     const t = raw.trim();
     if (!t) { lOBlank++; continue; }
-    const isFullComment = t.startsWith("//") || t.startsWith("#") || t.startsWith("/*") || t.startsWith("*");
-    const hasInlineComment = !isFullComment && (t.includes("//") || t.includes("#"));
-    if (isFullComment) lOComment++;
-    else if (hasInlineComment) { locCodeAndComment++; lOCode++; }
-    else lOCode++;
+    let hasCom = false, codePart = t;
+    if (inBlock) {
+      hasCom = true;
+      const e = t.indexOf("*/");
+      if (e !== -1) { inBlock = false; codePart = t.slice(e + 2).trim(); }
+      else codePart = "";
+    } else if (t.startsWith("//") || t.startsWith("#")) {
+      hasCom = true; codePart = "";
+    } else if (t.includes("/*")) {
+      hasCom = true;
+      const s = t.indexOf("/*"), e = t.indexOf("*/", s + 2);
+      if (e !== -1) codePart = (t.slice(0, s) + " " + t.slice(e + 2)).trim();
+      else { inBlock = true; codePart = t.slice(0, s).trim(); }
+    } else if (t.includes("//")) {
+      hasCom = true; codePart = t.slice(0, t.indexOf("//")).trim();
+    }
+
+    if (hasCom && codePart) { locCodeAndComment++; codeLines.push(codePart); }
+    else if (hasCom) lOComment++;
+    else { lOCode++; codeLines.push(codePart); }
   }
 
-  // Karar noktaları (McCabe v(g))
-  const decisionMatches = code.match(/\b(if|else\s+if|elif|for|while|case|catch)\b|&&|\|\||\?/g) || [];
-  const vg = 1 + decisionMatches.length;
-  const branchCount = Math.max(1, decisionMatches.length * 2 + 1);
-  const evg = Math.max(1, Math.round(vg * 0.55));
-  const ivg = Math.max(1, Math.round(vg * 0.75));
+  const clean = codeLines.join("\n").replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, " STR ");
 
-  // Operatör ve Operand sayımı (Halstead)
-  const opMatches = code.match(/(==|!=|<=|>=|&&|\|\||\+=|-=|\*=|\/=|\+\+|--|->|::|\b(if|else|elif|for|while|return|switch|case|break|continue|new|delete)\b|[+\-*/%=<>!&|^~?:;,.(){}[\]])/g) || [];
-  const opndMatches = code.match(/\b[A-Za-z_][A-Za-z0-9_]*\b|\b\d+(\.\d+)?\b/g) || [];
-  const keywords = new Set(["if","else","elif","for","while","return","switch","case","break","continue","int","double","float","bool","void","string","def","class","const","let","var","function","true","false","new","delete"]);
-  const filteredOpnds = opndMatches.filter(w => !keywords.has(w));
+  // NASA KC1 McCabe standardı: dallanma ifadeleri (if, elif, for, while, case, catch, ?)
+  const decisions = (clean.match(/\b(if|elif|for|while|case|catch)\b|\?/g) || []).length;
+  const vg = 1 + decisions;
+  const branchCount = 1 + 2 * decisions;
+  const jumps = (clean.match(/\b(break|continue|goto|return)\b/g) || []).length;
+  const evg = Math.max(1, Math.min(vg, 1 + Math.max(0, Math.floor((jumps - 1) * 0.7))));
+  const calls = (clean.match(/\b[A-Za-z_]\w*\s*\(/g) || []).length;
+  const ivg = Math.max(1, Math.min(vg, Math.round(vg * 0.75) + (calls > 1 ? 1 : 0)));
 
-  const total_Op = Math.max(1, opMatches.length);
-  const total_Opnd = Math.max(1, filteredOpnds.length);
-  const uniq_Op = Math.max(1, new Set(opMatches).size);
-  const uniq_Opnd = Math.max(1, new Set(filteredOpnds).size);
+  // NASA KC1 Halstead standardı: gerçek işlem/kontrol operatörleri + eşli parantez '(' ve '['
+  const OP_KW = new Set(["if","else","elif","for","while","do","switch","case","break","continue","return","try","catch","throw","and","or","not","new"]);
+  const IGNORE_KW = new Set(["int","float","double","char","void","bool","long","short","unsigned","const","static","struct","class","public","private","def","import","from","default","nullptr","None","true","false"]);
+  const ops = (clean.match(/>>=|<<=|->|\+\+|--|&&|\|\||==|!=|<=|>=|\+=|-=|\*=|\/=|%=|>>|<<|[+\-*/%=<>!&|^~?:(\[]/g) || []);
+  const opnds = [];
+  for (const w of (clean.match(/\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?\b/g) || [])) {
+    if (OP_KW.has(w)) ops.push(w);
+    else if (!IGNORE_KW.has(w)) opnds.push(w);
+  }
 
-  const n = total_Op + total_Opnd;
-  const vocab = Math.max(2, uniq_Op + uniq_Opnd);
-  const v = n * Math.log2(vocab);
-  const d = (uniq_Op / 2.0) * (total_Opnd / Math.max(1, uniq_Opnd));
-  const l = d > 0 ? (1.0 / d) : 0;
-  const i = l * v;
-  const e = d * v;
-  const b = v / 3000.0;
-  const t = e / 18.0;
+  const uOp = Math.max(new Set(ops).size, 1), uOpnd = Math.max(new Set(opnds).size, 1);
+  const tOp = Math.max(ops.length, 1), tOpnd = Math.max(opnds.length, 1);
+  const n = tOp + tOpnd, v = n * Math.log2(Math.max(uOp + uOpnd, 2));
+  const d = (uOp / 2) * (tOpnd / uOpnd), l = Math.min(1, 1 / Math.max(d, 0.01));
+  const iVal = l * v, e = d * v, b = v / 3000, t = e / 18;
 
   return {
-    "loc": loc, "v(g)": vg, "ev(g)": evg, "iv(g)": ivg,
-    "n": n, "v": v, "l": l, "d": d, "i": i, "e": e, "b": b, "t": t,
-    "lOCode": lOCode, "lOComment": lOComment, "lOBlank": lOBlank,
-    "locCodeAndComment": locCodeAndComment,
-    "uniq_Op": uniq_Op, "uniq_Opnd": uniq_Opnd,
-    "total_Op": total_Op, "total_Opnd": total_Opnd,
-    "branchCount": branchCount
+    "loc": loc, "v(g)": vg, "ev(g)": evg, "iv(g)": ivg, "n": n, "v": v, "l": l, "d": d, "i": iVal, "e": e, "b": b, "t": t,
+    "lOCode": lOCode, "lOComment": lOComment, "lOBlank": lOBlank, "locCodeAndComment": locCodeAndComment,
+    "uniq_Op": uOp, "uniq_Opnd": uOpnd, "total_Op": tOp, "total_Opnd": tOpnd, "branchCount": branchCount
   };
 }
 
-function getRecommendation(prob, f) {
-  const loc = Number(f["loc"] || 0);
-  const vg = Number(f["v(g)"] || 0);
-  if (prob >= 0.65) {
-    const tips = [];
-    if (vg >= 8) tips.push("iç içe if/for bloklarını daha küçük yardımcı fonksiyonlara bölün");
-    if (loc >= 40) tips.push("uzun kodu parçalara ayırın");
-    const extra = tips.length ? ` Önerilen aksiyon: ${tips.join(" ve ")}.` : "";
-    return `Bu kod yüksek hata riski taşıyor! Üretime almadan önce mutlaka ikinci bir yazılımcı tarafından kod incelemesi (Code Review) ve ek testler yapılmalı.${extra}`;
-  } else if (prob >= 0.35) {
-    return "Orta düzeyde risk görünüyor. Sınır durumları (edge case) için birkaç ekstra birim testi (Unit Test) eklenmesi faydalı olur.";
-  }
-  return "Kod sade ve yönetilebilir görünüyor; standart test sürecinden geçmesi yeterlidir.";
+function loadExample(kind) {
+  document.getElementById("codeInput").value = EXAMPLES[kind];
+  analyzeCode();
 }
 
-function renderRiskCardHtml(prob, f, extraHtml = "") {
-  const pct = (prob * 100).toFixed(1);
-  let cls = "low", color = "#1f7a4c", title = "🟢 Düşük Hata Riski (Temiz Görünüyor)";
-  if (prob >= 0.65) {
-    cls = "high"; color = "#c0392b"; title = "🔴 Yüksek Hata Riski (Dikkat — İnceleme Gerekli!)";
-  } else if (prob >= 0.35) {
-    cls = "med"; color = "#d97706"; title = "🟠 Orta Hata Riski (Ek Test Önerilir)";
-  }
-
-  return `
-    <div class="risk-hero ${cls}">
-      <div class="risk-top">
-        <div>
-          <div style="font-size:0.8rem; color:#475569; font-weight:700; text-transform:uppercase;">Yapay Sinir Ağı Tahmini</div>
-          <div class="risk-title" style="color:${color};">${title}</div>
-        </div>
-        <div class="risk-pct" style="color:${color};">%${pct}</div>
-      </div>
-      <div class="progress-wrap">
-        <div class="progress-bar" style="width:${pct}%; background:${color};"></div>
-      </div>
-      <div class="reason-grid">
-        <div class="mini-stat"><div class="lbl">Kod Uzunluğu</div><div class="val">${Math.round(f["loc"])} satır</div></div>
-        <div class="mini-stat"><div class="lbl">Karmaşıklık (if/for)</div><div class="val">${Math.round(f["v(g)"])} yol</div></div>
-        <div class="mini-stat"><div class="lbl">Dallanma Sayısı</div><div class="val">${Math.round(f["branchCount"])}</div></div>
-        <div class="mini-stat"><div class="lbl">Okunma Zorluğu</div><div class="val">${Number(f["d"]).toFixed(1)}</div></div>
-      </div>
-      <div class="advice-box" style="border-left-color:${color};">
-        <strong>💡 Ne Yapmalı?</strong> ${getRecommendation(prob, f)}
-      </div>
-      ${extraHtml}
-    </div>
-  `;
+function analyzeCode() {
+  const src = document.getElementById("codeInput").value;
+  if (!src.trim()) return;
+  const m = extract21Metrics(src);
+  document.getElementById("codeResultBody").innerHTML = renderResultHTML(predictRow(m), m);
 }
 
-// SEKME 1 İŞLEMLERİ
-function loadExampleCode(type) {
-  document.getElementById("codeInput").value = EXAMPLE_CODES[type];
-  analyzePastedCode();
-}
-
-function analyzePastedCode() {
-  const code = document.getElementById("codeInput").value.trim();
-  if (!code) {
-    document.getElementById("codeResult").innerHTML = '<div class="advice-box" style="border-left-color:#c0392b;">Lütfen önce bir kod yapıştırın veya yukarıdaki örneklerden birine tıklayın.</div>';
-    return;
-  }
-  const metrics = extractMetricsFromCode(code);
-  const prob = predictSingleRow(metrics);
-
-  let detailRows = MODEL_DATA.feature_names.map(k => {
-    const [lbl, desc] = METRIC_HELP[k] || [k, ""];
-    return `<tr><td><strong>${lbl}</strong></td><td>${desc}</td><td><strong>${Number(metrics[k]).toFixed(2)}</strong></td></tr>`;
-  }).join("");
-
-  const extra = `
-    <details style="margin-top:12px; background:#fff;">
-      <summary>🔬 Modelin Bu Koddan Otomatik Ölçtüğü 21 Metriği Gör</summary>
-      <div class="table-wrap"><table><thead><tr><th>Metrik</th><th>Ne Demek?</th><th>Ölçülen Değer</th></tr></thead><tbody>${detailRows}</tbody></table></div>
-    </details>
-  `;
-  document.getElementById("codeResult").innerHTML = renderRiskCardHtml(prob, metrics, extra);
-}
-
-// SEKME 2 İŞLEMLERİ (BASİT SÜRGÜLER)
-function buildFeaturesFromSliders() {
+function buildMetricsFromSliders() {
   const loc = parseFloat(document.getElementById("s_loc").value);
   const vg = parseFloat(document.getElementById("s_vg").value);
-  const comment = parseFloat(document.getElementById("s_comment").value);
-  const density = parseInt(document.getElementById("s_density").value, 10);
+  const com = parseFloat(document.getElementById("s_com").value);
+  const den = parseInt(document.getElementById("s_den").value, 10);
+  const mult = den === 1 ? 0.65 : (den === 3 ? 1.55 : 1.0);
 
-  const densityNames = {1: "Çok Sade", 2: "Sade", 3: "Orta", 4: "Yoğun", 5: "Çok Yoğun"};
-  document.getElementById("v_loc").textContent = `${loc} satır`;
-  document.getElementById("v_vg").textContent = `${vg} yol`;
-  document.getElementById("v_comment").textContent = `${comment} satır`;
-  document.getElementById("v_density").textContent = densityNames[density];
+  document.getElementById("lbl_loc").textContent = `${loc} satır`;
+  document.getElementById("lbl_vg").textContent = `${vg} yol`;
+  document.getElementById("lbl_com").textContent = `${com} satır`;
+  document.getElementById("lbl_den").textContent = den === 1 ? "Düşük" : (den === 3 ? "Yüksek" : "Orta");
 
-  const mult = [0, 1.4, 2.2, 3.2, 4.4, 6.0][density];
-  const n = Math.max(1, loc * mult);
-  const uniq_Op = Math.min(35, Math.max(2, Math.round(4 + vg * 0.7 + density * 2)));
-  const uniq_Opnd = Math.max(1, Math.round(loc * 0.35 * (density / 2)));
-  const total_Op = Math.round(n * 0.58);
-  const total_Opnd = Math.max(1, Math.round(n * 0.42));
-  const v = n * Math.log2(Math.max(2, uniq_Op + uniq_Opnd));
-  const d = (uniq_Op / 2) * (total_Opnd / Math.max(1, uniq_Opnd));
-  const l = d > 0 ? 1 / d : 0;
-  const i = l * v;
-  const e = d * v;
+  const lOCode = Math.max(1, loc - com - Math.floor(loc * 0.1));
+  const lOBlank = Math.max(0, loc - lOCode - com);
+  const tOp = Math.max(4, Math.round(loc * 2.2 * mult));
+  const tOpnd = Math.max(3, Math.round(loc * 1.5 * mult));
+  const uOp = Math.max(3, Math.min(35, Math.round(6 + Math.sqrt(tOp) * 1.3)));
+  const uOpnd = Math.max(2, Math.min(80, Math.round(4 + Math.sqrt(tOpnd) * 1.6)));
+  const n = tOp + tOpnd, v = n * Math.log2(Math.max(uOp + uOpnd, 2));
+  const d = (uOp / 2) * (tOpnd / uOpnd), l = Math.min(1, 1 / Math.max(d, 0.01));
 
-  currentFeatures = {
-    "loc": loc, "v(g)": vg, "ev(g)": Math.max(1, Math.round(vg * 0.55)),
-    "iv(g)": Math.max(1, Math.round(vg * 0.75)),
-    "n": n, "v": v, "l": l, "d": d, "i": i, "e": e, "b": v / 3000, "t": e / 18,
-    "lOCode": Math.max(0, Math.round(loc * 0.78)), "lOComment": comment,
-    "lOBlank": Math.max(0, Math.round(loc * 0.12)), "locCodeAndComment": 0,
-    "uniq_Op": uniq_Op, "uniq_Opnd": uniq_Opnd, "total_Op": total_Op, "total_Opnd": total_Opnd,
-    "branchCount": Math.max(1, vg * 2 - 1)
+  return {
+    "loc": loc, "v(g)": vg, "ev(g)": Math.max(1, Math.round(vg * 0.6)), "iv(g)": Math.max(1, Math.round(vg * 0.7)),
+    "n": n, "v": v, "l": l, "d": d, "i": l * v, "e": d * v, "b": v / 3000, "t": (d * v) / 18,
+    "lOCode": lOCode, "lOComment": com, "lOBlank": lOBlank, "locCodeAndComment": 0,
+    "uniq_Op": uOp, "uniq_Opnd": uOpnd, "total_Op": tOp, "total_Opnd": tOpnd, "branchCount": Math.max(1, 2 * vg - 1)
   };
-  syncAdvancedInputs();
 }
 
-function syncAdvancedInputs() {
-  MODEL_DATA.feature_names.forEach(col => {
-    const el = document.getElementById(`adv_${col}`);
-    if (el && currentFeatures[col] !== undefined) el.value = Number(currentFeatures[col]).toFixed(2);
-  });
-}
-
-function onSimpleSliderChange() {
-  currentTrueLabel = null;
-  buildFeaturesFromSliders();
+function onSliderInput() {
+  sliderTrueLabel = null;
+  activeSliderMetrics = buildMetricsFromSliders();
   renderSliderResult();
 }
 
-function onAdvancedInputChange(col, val) {
-  currentFeatures[col] = parseFloat(val) || 0;
-  renderSliderResult();
-}
-
-function loadRandomNasaModule() {
-  const list = MODEL_DATA.sample_modules;
-  const pick = list[Math.floor(Math.random() * list.length)];
-  currentTrueLabel = parseInt(pick["defects"], 10);
-  MODEL_DATA.feature_names.forEach(col => { currentFeatures[col] = Number(pick[col]); });
-
+function loadRandomNasa() {
+  const pick = DATA.sample_modules[Math.floor(Math.random() * DATA.sample_modules.length)];
+  sliderTrueLabel = parseInt(pick["defects"], 10);
+  activeSliderMetrics = { ...pick };
   document.getElementById("s_loc").value = Math.min(200, Math.max(1, Math.round(pick["loc"])));
   document.getElementById("s_vg").value = Math.min(35, Math.max(1, Math.round(pick["v(g)"])));
-  document.getElementById("s_comment").value = Math.min(40, Math.max(0, Math.round(pick["lOComment"])));
-  document.getElementById("v_loc").textContent = `${Math.round(pick["loc"])} satır (NASA)`;
-  document.getElementById("v_vg").textContent = `${Math.round(pick["v(g)"])} yol (NASA)`;
-  document.getElementById("v_comment").textContent = `${Math.round(pick["lOComment"])} satır (NASA)`;
-  syncAdvancedInputs();
+  document.getElementById("s_com").value = Math.min(40, Math.max(0, Math.round(pick["lOComment"])));
+  document.getElementById("lbl_loc").textContent = `${Math.round(pick["loc"])} satır`;
+  document.getElementById("lbl_vg").textContent = `${Math.round(pick["v(g)"])} yol`;
+  document.getElementById("lbl_com").textContent = `${Math.round(pick["lOComment"])} satır`;
   renderSliderResult();
 }
 
 function renderSliderResult() {
-  const prob = predictSingleRow(currentFeatures);
-  const showTrue = document.getElementById("showTrueToggle").checked;
-  let extra = "";
-  if (showTrue && currentTrueLabel !== null) {
-    const pred = prob >= 0.5 ? 1 : 0;
-    const ok = pred === currentTrueLabel;
-    extra = `<div class="advice-box" style="border-left-color:#213770; background:#eef4ff;">
-      📌 <strong>Gerçek NASA Kaydı:</strong> Bu modül gerçekte <strong>${currentTrueLabel === 1 ? "HATALI (1)" : "TEMİZ (0)"}</strong> idi.
-      Modelimizin tahmini: <strong>${ok ? "✅ DOĞRU BİLDİ!" : "❌ Yanıldı"}</strong>
-    </div>`;
-  }
-  document.getElementById("sliderResult").innerHTML = renderRiskCardHtml(prob, currentFeatures, extra);
+  const m = activeSliderMetrics || buildMetricsFromSliders();
+  const showTrue = document.getElementById("showTrueChk").checked;
+  document.getElementById("sliderResultBody").innerHTML = renderResultHTML(predictRow(m), m, sliderTrueLabel, showTrue);
 }
 
-// SEKME 3 İŞLEMLERİ (CSV)
 function parseCSV(text) {
-  const lines = text.trim().split(/\r?\n/).filter(l => l.trim().length > 0);
+  const lines = text.trim().split(/\r?\n/).filter(Boolean);
   if (lines.length < 2) return [];
   const sep = lines[0].includes(";") && !lines[0].includes(",") ? ";" : ",";
   const headers = lines[0].split(sep).map(h => h.trim().replace(/^"|"$/g, ""));
   return lines.slice(1).map(line => {
     const cols = line.split(sep).map(c => c.trim().replace(/^"|"$/g, ""));
-    const obj = {};
-    headers.forEach((h, i) => obj[h] = cols[i]);
-    return obj;
+    const o = {};
+    headers.forEach((h, i) => o[h] = cols[i]);
+    return o;
   });
 }
 
-function computeBinaryMetrics(yTrue, yPred) {
-  let tp = 0, tn = 0, fp = 0, fn = 0;
-  for (let i = 0; i < yTrue.length; i++) {
-    if (yTrue[i] === 1 && yPred[i] === 1) tp++;
-    else if (yTrue[i] === 0 && yPred[i] === 0) tn++;
-    else if (yTrue[i] === 0 && yPred[i] === 1) fp++;
-    else fn++;
-  }
-  const prec = tp / Math.max(tp + fp, 1);
-  const rec = tp / Math.max(tp + fn, 1);
-  const f1 = (prec + rec) > 0 ? (2 * prec * rec) / (prec + rec) : 0;
-  const denom = Math.sqrt((tp + fp) * (tp + fn) * (tn + fp) * (tn + fn));
-  const mcc = denom > 0 ? ((tp * tn) - (fp * fn)) / denom : 0;
-  return { tp, tn, fp, fn, prec, rec, f1, mcc };
-}
-
-function renderBatchPredictions(rows) {
+function renderBatch(rows) {
   const out = document.getElementById("batchOutput");
-  if (!rows.length) { out.innerHTML = "<p>CSV boş.</p>"; return; }
-  const missing = MODEL_DATA.feature_names.filter(c => !(c in rows[0]));
+  if (!rows.length) { out.innerHTML = ""; return; }
+  const missing = DATA.feature_names.filter(c => !(c in rows[0]));
   if (missing.length) {
-    out.innerHTML = `<div class="advice-box" style="border-left-color:#c0392b;">Eksik sütunlar: ${missing.join(", ")}</div>`;
+    out.innerHTML = `<div class="advice-box" style="background:var(--red-soft); border-left-color:var(--red);">Eksik sütunlar: ${missing.join(", ")}</div>`;
     return;
   }
-  const labelKey = Object.keys(rows[0]).find(k => ["defects", "defect", "label", "target", "y"].includes(k.toLowerCase()));
+  const lblKey = Object.keys(rows[0]).find(k => ["defects","defect","label","target","y"].includes(k.toLowerCase()));
   const probs = [], preds = [], yTrue = [];
-
   for (const r of rows) {
-    const p = predictSingleRow(r);
-    probs.push(p);
-    preds.push(p >= 0.5 ? 1 : 0);
-    if (labelKey !== undefined) {
-      const v = String(r[labelKey]).trim().toLowerCase();
-      if (["1", "1.0", "true", "yes"].includes(v)) yTrue.push(1);
-      else if (["0", "0.0", "false", "no"].includes(v)) yTrue.push(0);
+    const p = predictRow(r);
+    probs.push(p); preds.push(p >= 0.5 ? 1 : 0);
+    if (lblKey !== undefined) {
+      const s = String(r[lblKey]).trim().toLowerCase();
+      if (["1","1.0","true","yes"].includes(s)) yTrue.push(1);
+      else if (["0","0.0","false","no"].includes(s)) yTrue.push(0);
     }
   }
-  const hasLabels = labelKey !== undefined && yTrue.length === rows.length;
-  let html = "";
-  if (hasLabels) {
-    const m = computeBinaryMetrics(yTrue, preds);
-    html += `<div class="advice-box" style="border-left-color:#1f7a4c; background:#eef7f2; margin-bottom:12px;">
-      <strong>✅ Gerçek etiketlerle canlı skor:</strong>
-      F1: <strong>${m.f1.toFixed(3)}</strong> &nbsp;|&nbsp;
-      MCC: <strong>${m.mcc.toFixed(3)}</strong> &nbsp;|&nbsp;
-      Hatalıları Yakalama (Recall): <strong>%${(m.rec * 100).toFixed(1)}</strong> &nbsp;|&nbsp;
-      Doğru Bilinen: <strong>${m.tp + m.tn}/${rows.length}</strong>
+  const hasLbl = lblKey !== undefined && yTrue.length === rows.length;
+  let metricsBanner = "";
+  if (hasLbl) {
+    let tp=0, tn=0, fp=0, fn=0;
+    yTrue.forEach((y, i) => { if(y===1&&preds[i]===1) tp++; else if(y===0&&preds[i]===0) tn++; else if(y===0&&preds[i]===1) fp++; else fn++; });
+    const prec = tp / Math.max(tp+fp, 1), rec = tp / Math.max(tp+fn, 1);
+    const f1 = (prec+rec) > 0 ? 2*prec*rec/(prec+rec) : 0;
+    const den = Math.sqrt((tp+fp)*(tp+fn)*(tn+fp)*(tn+fn));
+    const mcc = den > 0 ? (tp*tn - fp*fn)/den : 0;
+    metricsBanner = `<div class="advice-box" style="background:var(--green-soft); border-left-color:var(--green); margin-bottom:12px;">
+      <strong>Anlık Doğrulama:</strong> F1 = <strong>${f1.toFixed(3)}</strong> • MCC = <strong>${mcc.toFixed(3)}</strong> • Recall = <strong>%${(rec*100).toFixed(1)}</strong> • [TN:${tn}, FP:${fp}, FN:${fn}, TP:${tp}]
     </div>`;
   }
 
-  html += `<div class="table-wrap"><table><thead><tr>
-    <th>#</th><th>Kod Satırı</th><th>Karmaşıklık</th><th>Risk Olasılığı</th><th>Risk Durumu</th>
-    ${hasLabels ? "<th>Gerçek</th><th>Sonuç</th>" : ""}
-  </tr></thead><tbody>`;
-
+  let tbl = `<div class="table-wrap"><table><thead><tr><th>#</th><th>loc</th><th>v(g)</th><th>Risk</th><th>Durum</th>${hasLbl ? "<th>Gerçek</th><th>Sonuç</th>" : ""}</tr></thead><tbody>`;
   rows.forEach((r, i) => {
-    const p = probs[i], pr = preds[i];
-    const badge = p >= 0.65 ? '<span class="badge badge-high">🔴 Yüksek</span>'
-                : (p >= 0.35 ? '<span class="badge badge-med">🟠 Orta</span>'
-                : '<span class="badge badge-low">🟢 Düşük</span>');
-    html += `<tr>
-      <td>${i + 1}</td><td>${r["loc"]}</td><td>${r["v(g)"]}</td>
-      <td><strong>%${(p * 100).toFixed(1)}</strong></td><td>${badge}</td>
-      ${hasLabels ? `<td>${yTrue[i] === 1 ? "Hatalı" : "Temiz"}</td><td>${yTrue[i] === pr ? "✅" : "❌"}</td>` : ""}
+    const st = getRiskStyle(probs[i]);
+    tbl += `<tr>
+      <td>${i+1}</td><td>${r["loc"]}</td><td>${r["v(g)"]}</td>
+      <td><strong style="color:${st.color}">%${(probs[i]*100).toFixed(1)}</strong></td>
+      <td>${st.icon} ${st.label}</td>
+      ${hasLbl ? `<td>${yTrue[i]===1?"Hatalı":"Temiz"}</td><td>${yTrue[i]===preds[i]?"✅":"❌"}</td>` : ""}
     </tr>`;
   });
-  html += `</tbody></table></div>`;
-  out.innerHTML = html;
+  out.innerHTML = metricsBanner + tbl + `</tbody></table></div>`;
 }
 
-function loadBuiltInSampleCSV() {
-  renderBatchPredictions(MODEL_DATA.sample_modules);
-}
+function runBuiltInCSV() { renderBatch(DATA.sample_modules); }
 
-async function initApp() {
+async function init() {
   const res = await fetch("model_data.json");
-  MODEL_DATA = await res.json();
+  DATA = await res.json();
 
-  // Gelişmiş alanları hazırla
-  const advDiv = document.getElementById("advancedFields");
-  MODEL_DATA.feature_names.forEach(col => {
-    const [lbl, desc] = METRIC_HELP[col] || [col, ""];
-    advDiv.innerHTML += `
-      <div class="adv-field">
-        <label for="adv_${col}">${lbl}</label>
-        <small>${desc}</small>
-        <input type="number" step="any" min="0" id="adv_${col}" onchange="onAdvancedInputChange('${col}', this.value)" />
-      </div>`;
-  });
-
-  // Deney 1 tablosu
-  const exp = MODEL_DATA.experiment_results;
+  // CV tablosu
+  const exp = DATA.experiment_results;
   const bl = exp.cv_baseline;
-  let cvHtml = `<table><thead><tr><th>Model</th><th>Parametre</th><th>5-Katlı CV F1</th><th>5-Katlı CV MCC</th><th>CV ROC-AUC</th></tr></thead><tbody>`;
-  cvHtml += `<tr><td>${bl.name}</td><td>${bl.param_count}</td><td>${bl.cv_metrics.f1.mean.toFixed(4)}</td><td>${bl.cv_metrics.mcc.mean.toFixed(4)}</td><td>${bl.cv_metrics.roc_auc.mean.toFixed(4)}</td></tr>`;
+  let html = `<table><thead><tr><th>Model</th><th>Parametre</th><th>CV F1 (±SS)</th><th>CV MCC (±SS)</th><th>CV ROC-AUC</th></tr></thead><tbody>`;
+  html += `<tr><td>${bl.name}</td><td>${bl.param_count}</td><td>${bl.cv_metrics.f1.mean.toFixed(4)} ± ${bl.cv_metrics.f1.std.toFixed(4)}</td><td>${bl.cv_metrics.mcc.mean.toFixed(4)} ± ${bl.cv_metrics.mcc.std.toFixed(4)}</td><td>${bl.cv_metrics.roc_auc.mean.toFixed(4)}</td></tr>`;
   for (const r of exp.cv_ysa_results) {
-    const cls = r.name === MODEL_DATA.model_name ? ' class="highlight"' : "";
-    cvHtml += `<tr${cls}><td>${r.name}${cls ? " 🏆" : ""}</td><td>${r.param_count}</td><td>${r.cv_metrics.f1.mean.toFixed(4)}</td><td>${r.cv_metrics.mcc.mean.toFixed(4)}</td><td>${r.cv_metrics.roc_auc.mean.toFixed(4)}</td></tr>`;
+    html += `<tr class="${r.name === DATA.model_name ? "hl" : ""}"><td>${r.name}</td><td>${r.param_count}</td><td>${r.cv_metrics.f1.mean.toFixed(4)} ± ${r.cv_metrics.f1.std.toFixed(4)}</td><td>${r.cv_metrics.mcc.mean.toFixed(4)} ± ${r.cv_metrics.mcc.std.toFixed(4)}</td><td>${r.cv_metrics.roc_auc.mean.toFixed(4)}</td></tr>`;
   }
-  cvHtml += `</tbody></table>`;
-  document.getElementById("cvTableWrap").innerHTML = cvHtml;
+  document.getElementById("cvTableWrap").innerHTML = html + `</tbody></table>`;
 
-  // Varsayılanları yükle
-  loadExampleCode("risky");
-  buildFeaturesFromSliders();
-  renderSliderResult();
-
-  document.getElementById("csvInput").addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+  document.getElementById("csvFile").addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
     const reader = new FileReader();
-    reader.onload = (ev) => renderBatchPredictions(parseCSV(ev.target.result));
-    reader.readAsText(file, "utf-8");
+    reader.onload = ev => renderBatch(parseCSV(ev.target.result));
+    reader.readAsText(f, "utf-8");
   });
+
+  // İlk açılışta temiz bir canlı önizleme gelsin
+  loadExample("medium");
+  onSliderInput();
 }
 
-initApp();
+init();
 </script>
 </body>
 </html>
